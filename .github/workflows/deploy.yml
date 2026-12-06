@@ -1,0 +1,52 @@
+# Every push to main puts public/ live, as Vercel's Git integration did before 6 Dec 2026: the files
+# go to the site's S3 bucket and CloudFront's copies are cleared (tools/deploy-aws.sh). The bucket,
+# CDN, headers and redirects are in loveiq's infra/lib/sites-stack.ts (COMPANY_SITES), copied from
+# vercel.json: a change to vercel.json's headers or redirects needs the same change there. The last
+# step fails if the live Content-Security-Policy stops matching vercel.json.
+# Repository variables: AWS_DEPLOY_ROLE_ARN, AWS_SITE_BUCKET, AWS_DISTRIBUTION_ID, SITE_ORIGIN.
+name: Deploy (AWS)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # the AWS sign-in (OIDC); the role trusts this repository's main branch only
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Upload public/ and clear CloudFront
+        env:
+          BUCKET: ${{ vars.AWS_SITE_BUCKET }}
+          DISTRIBUTION_ID: ${{ vars.AWS_DISTRIBUTION_ID }}
+        run: bash tools/deploy-aws.sh
+
+      - name: Check the live site
+        env:
+          SITE: ${{ vars.SITE_ORIGIN }}
+        run: |
+          set -euo pipefail
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$SITE/")" = 200
+          want=$(python3 -c 'import json; d=json.load(open("vercel.json")); print([h["value"] for r in d["headers"] for h in r["headers"] if h["key"].lower() == "content-security-policy"][0])')
+          live=$(curl -fsS -D - -o /dev/null "$SITE/" | tr -d '\r' | sed -n 's/^[Cc]ontent-[Ss]ecurity-[Pp]olicy: //p')
+          if [ "$want" != "$live" ]; then
+            echo "::error::The live CSP differs from vercel.json. Change COMPANY_SITES in loveiq's infra/lib/sites-stack.ts too, then deploy LoveIQ-prod-Sites."
+            exit 1
+          fi
+          echo "Live: $SITE answers 200 and serves vercel.json's CSP."

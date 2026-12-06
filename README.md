@@ -1,8 +1,9 @@
 # appliedpsychometrics.org
 
 The company website of Applied Psychometrics UG (haftungsbeschränkt). Plain static HTML and CSS
-with no build step, hosted on Vercel (team `loveiq`, project `appliedpsychometrics-website`).
-Every push to `main` goes live; every other branch gets a preview.
+with no build step, hosted on AWS since 6 December 2026 (S3 behind CloudFront, defined in loveiq's
+`infra/lib/sites-stack.ts`; Vercel before). Every push to `main` goes live through
+`.github/workflows/deploy.yml`; other branches get no preview.
 
 ## Where the design comes from
 
@@ -62,8 +63,9 @@ and run the check below.
 - All styles are in `public/site.css`. Everything above the media queries is the canvas's
   1440px values; the media queries at the end hold the narrower layouts.
 - The small script in the `<head>` of `index.html` is allowed by its hash in the
-  Content-Security-Policy in `vercel.json`. If you change the script, update the hash; the check
-  prints the right value. A stale hash does not break the page: the animations just all play at
+  Content-Security-Policy. It is kept in `vercel.json`, and CloudFront serves the copy in loveiq's
+  `infra/lib/sites-stack.ts`: change both (the deploy fails while they differ). If you change the
+  script, update the hash; the check prints the right value. A stale hash does not break the page: the animations just all play at
   load.
 
 ## Analytics and consent
@@ -85,8 +87,8 @@ site in LoveIQ's CookieYes account). Before that the site loads none of them and
   CookieYes has loaded, so on a static page consent given on an earlier visit never switched them
   on.
 - PostHog talks to `eu.i.posthog.com` directly. LoveIQ sends it through its own domain, but here
-  Vercel's trailing-slash redirect would bounce every capture request, which ends in a slash.
-- Their hosts are in the Content-Security-Policy in `vercel.json` (Clarity: `*.clarity.ms`). That includes `www.google.com`,
+  the site's trailing-slash redirect would bounce every capture request, which ends in a slash.
+- Their hosts are in the Content-Security-Policy (`vercel.json` and `sites-stack.ts`; Clarity: `*.clarity.ms`). That includes `www.google.com`,
   which GA4 calls even with Google signals and ad storage off.
 - The banner's colours and type are overridden at the end of `site.css`. Its wording and the
   cookie list behind the "Customise" switches (`_ga`, `_ga_9WSTCKKBYQ`, PostHog's `ph_…` cookie
@@ -143,8 +145,9 @@ token is the repository secret `SLACK_BOT_TOKEN`, and it can only post messages.
 ## Domain
 
 The domain is registered at united-domains (Marcus's account), and its DNS is managed there:
-an A record for the domain itself points at `216.150.1.1`, and a CNAME from `www` to
-`cname.vercel-dns.com`. Both point at Vercel, which issues and renews the certificate. The domain
+an ALIAS for the domain itself and a CNAME from `www`, both to the CloudFront distribution
+`d3006vhudft26j.cloudfront.net` (since 6 Dec 2026). Amazon's certificate renews itself through the
+two `_…acm-validations.aws` CNAMEs, which must stay. The domain
 is not used for email, and says so: its TXT record `v=spf1 -all` and a `_dmarc` TXT record
 `v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s` tell mail servers to refuse anything sent in
 its name. A `google-site-verification` TXT record proves ownership to Google Search Console, which
