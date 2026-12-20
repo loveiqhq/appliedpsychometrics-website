@@ -16,7 +16,8 @@ if (!base) {
 }
 base = base.replace(/\/$/, '');
 
-const PAGES = ['/', '/imprint', '/privacy', '/missing-page'];
+// The legal pages share one layout: the imprint, the longest page and the one with a button stand in for all.
+const PAGES = ['/', '/imprint', '/privacy', '/cookie-settings', '/missing-page'];
 const DESKTOPS = [[1024, 640], [1280, 600], [1280, 800], [1366, 768], [1440, 900], [1536, 864], [1680, 1050], [1920, 1080], [2560, 1440], [3440, 1440]];
 const profiles = [
   ...Object.entries(pw.devices)

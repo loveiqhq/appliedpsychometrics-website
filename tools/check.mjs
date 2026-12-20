@@ -9,7 +9,7 @@
 // 2. layout: no horizontal scroll, nothing escaping the viewport, no text overflowing its box and
 //    no overlapping text, at 20 widths from 320px to 2560px
 // 3. motion: one-shot animations wait until scrolled into view, reduced motion shows every final
-//    state, the page still animates without JavaScript, hover states apply
+//    state, the page still animates without JavaScript, hover states apply, the phone menu opens
 // 4. accessibility: axe-core, WCAG 2.2 AA plus best practices
 // 5. consent: the real cookie banner shows and passes axe, nothing loads before a choice, GA4,
 //    PostHog and Clarity send after "Accept all" and on the next page, Clarity sets no advertising
@@ -20,6 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AxeBuilder } from '@axe-core/playwright';
 import * as pw from 'playwright';
+import { revealAll } from './layout.mjs';
 import { serve } from './serve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,7 +39,7 @@ const check = (ok, msg) => {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${msg}`);
   if (!ok) failures.push(msg);
 };
-const PAGES = ['/', '/imprint', '/privacy'];
+const PAGES = ['/', '/imprint', '/privacy', '/cookie-settings', '/terms', '/terms-of-use', '/subscription-terms', '/disclaimer'];
 // CookieYes draws its banner only on the registered domain, and a banner over the page would hide
 // what sections 2-4 look at, so they get an empty stand-in. Section 5 uses the real banner.
 const noBanner = (target) => target.route('https://cdn-cookieyes.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
@@ -93,6 +94,16 @@ for (const name of browsers) {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(base + '/', { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
+    // Entrances start offset (the offer card 40px to the right): the page must not scroll sideways
+    // before they run, and every box is measured where it comes to rest.
+    const early = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    await revealAll(page);
+    // Firefox, and WebKit on a busy machine, deliver the observer's callbacks late: wait until every entrance the
+    // CSS hides has been revealed (the chart is never hidden) and two looks 300ms apart find no transition.
+    for (let quiet = 0, t = 0; quiet < 2 && t < 40; t++) {
+      await page.waitForTimeout(300);
+      quiet = (await page.evaluate(() => !!document.querySelector('[data-reveal]:not(.in,.chart)') || document.getAnimations().some((a) => a instanceof CSSTransition))) ? 0 : quiet + 1;
+    }
     const issues = await page.evaluate(() => {
       const out = [];
       const vw = document.documentElement.clientWidth;
@@ -104,15 +115,18 @@ for (const name of browsers) {
       };
       const label = (el) => `${el.tagName.toLowerCase()}.${String(el.className.baseVal ?? el.className).trim().replace(/\s+/g, '.')}`;
       for (const el of document.querySelectorAll('body *')) {
-        if (!shown(el) || (el.closest('svg') && el.tagName !== 'svg')) continue;
+        // decoration hidden from assistive tech (the bubbles' trailing dots) isn't content; the page-width
+        // check still catches it pushing the page sideways
+        if (!shown(el) || (el.closest('svg') && el.tagName !== 'svg') || el.closest('[aria-hidden="true"]')) continue;
         const b = el.getBoundingClientRect();
         if ((b.right > vw + 0.5 || b.left < -0.5) && !clipped(el)) out.push(`${label(el)} escapes the viewport`);
         const inline = ['svg', 'a', 'span', 'b', 'i', 'em'].includes(el.tagName.toLowerCase());
         if (!inline && getComputedStyle(el).overflowX === 'visible' && el.clientWidth && el.scrollWidth > el.clientWidth + 1)
           out.push(`${label(el)} content is wider than its box`);
       }
+      // Text hidden from assistive tech is decoration (the hero's thought bubbles take turns in one spot).
       const texts = [...document.querySelectorAll('h1,h2,h3,p,li,span.m,a.btn,address,.chip,.v,text')]
-        .filter(shown)
+        .filter((el) => shown(el) && !el.closest('[aria-hidden="true"]'))
         .map((el) => ({ el, rs: [...el.getClientRects()].filter((r) => r.width > 1 && r.height > 1) }));
       for (let i = 0; i < texts.length; i++)
         for (let j = i + 1; j < texts.length; j++) {
@@ -130,6 +144,7 @@ for (const name of browsers) {
         }
       return [...new Set(out)];
     });
+    if (early > 0) issues.unshift(`page is ${early}px too wide before the entrances run`);
     check(!issues.length && !errors.length, `${name} ${w}px layout${issues.length || errors.length ? ': ' + [...issues, ...errors].slice(0, 6).join('; ') : ''}`);
     await page.close();
   }
@@ -139,61 +154,56 @@ for (const name of browsers) {
     await noBanner(page);
     await page.goto(base + '/', { waitUntil: 'load' });
     await page.waitForTimeout(300);
-    const s = await page.evaluate(() => {
-      const bar = document.querySelector('.cards .bar');
-      return {
-        js: document.documentElement.classList.contains('js'),
-        hero: getComputedStyle(document.querySelector('.hero h1')).animationPlayState,
-        bar: getComputedStyle(bar).animationPlayState,
-        barWidth: bar.getBoundingClientRect().width,
-        cell: getComputedStyle(document.querySelector('.graph-h .pg-cell')).animationPlayState,
-      };
-    });
-    check(s.js && s.hero === 'running', `${name} motion: hero animates on load`);
-    check(s.bar === 'paused' && s.barWidth < 1 && s.cell === 'paused', `${name} motion: lower sections wait until they are scrolled to`);
-    await page.locator('.cards').scrollIntoViewIfNeeded();
-    // Polled, not one look after a fixed wait: on a busy CI machine WebKit was still at 44.9% after 3s.
-    let grown = 0;
-    for (let t = 0; t < 40 && Math.abs(grown - 0.46) >= 0.01; t++) {
+    const line = '.chart-d .ap-draw';
+    const s = await page.evaluate((line) => ({
+      js: document.documentElement.classList.contains('js'),
+      bubble: getComputedStyle(document.querySelector('.hq-text')).animationPlayState,
+      chart: getComputedStyle(document.querySelector(line)).animationPlayState,
+      section: getComputedStyle(document.querySelector('.pros-card')).opacity,
+    }), line);
+    check(s.js && s.bubble === 'running', `${name} motion: the hero's thought bubbles run on load`);
+    check(s.chart === 'paused' && s.section === '0', `${name} motion: lower sections wait until they are scrolled to (${JSON.stringify(s)})`);
+    await page.locator('.chart-d').scrollIntoViewIfNeeded();
+    // Polled: the lines take 3.5s to draw, longer on a busy CI machine.
+    let offset = 1;
+    for (let t = 0; t < 60 && offset > 0.001; t++) {
       await page.waitForTimeout(250);
-      grown = await page.evaluate(() => {
-        const bar = document.querySelector('.cards .bar');
-        return bar.getBoundingClientRect().width / bar.parentElement.getBoundingClientRect().width;
-      });
+      offset = await page.evaluate((line) => parseFloat(getComputedStyle(document.querySelector(line)).strokeDashoffset), line);
     }
-    check(Math.abs(grown - 0.46) < 0.01, `${name} motion: score bar grows to its value once visible (${(grown * 100).toFixed(1)}%)`);
-    await page.locator('.graph-h').scrollIntoViewIfNeeded();
-    let band = 0;
-    for (let t = 0; t < 40 && band < 0.5; t++) {
+    check(offset <= 0.001, `${name} motion: the chart draws its lines once visible (offset ${offset})`);
+    await page.locator('.pros-card').scrollIntoViewIfNeeded();
+    let shown = '0';
+    for (let t = 0; t < 30 && shown !== '1'; t++) {
       await page.waitForTimeout(100);
-      band = Math.max(band, Number(await page.evaluate(() => getComputedStyle(document.querySelector('.graph-h .pg-band')).opacity)));
+      shown = await page.evaluate(() => getComputedStyle(document.querySelector('.pros-card')).opacity);
     }
-    await page.waitForTimeout(5000);
-    const built = await page.evaluate(() => {
-      const cells = [...document.querySelectorAll('.graph-h .pg-cell')];
-      const dot = document.querySelector('.graph-h .pg-norm').getBoundingClientRect();
-      const svg = document.querySelector('.graph-h').getBoundingClientRect();
-      return {
-        cells: cells.every((c) => getComputedStyle(c).opacity === '1'),
-        dotX: ((dot.left + dot.width / 2 - svg.left) * 1120) / svg.width,
-        band: getComputedStyle(document.querySelector('.graph-h .pg-band')).opacity,
-      };
-    });
-    check(band >= 0.5, `${name} psychograph: the light band sweeps once revealed (peak opacity ${band})`);
-    check(built.cells && Math.abs(built.dotX - 1030) < 1 && built.band === '0', `${name} psychograph: build ends on the canvas composition (${JSON.stringify(built)})`);
-    const card = page.locator('.card').first();
+    check(shown === '1', `${name} motion: a section fades in once scrolled to`);
+    const card = page.locator('.card-live').first();
+    await card.scrollIntoViewIfNeeded();
     await page.mouse.move(2, 2);
     await page.waitForTimeout(400);
-    const rest = await card.evaluate((e) => getComputedStyle(e).borderTopColor);
     await card.hover();
-    // Polled, not a fixed wait: on a busy CI machine the 0.3s lift can still be at -2.9px at 500ms.
-    let hover;
-    for (let t = 0; t < 30; t++) {
+    // Polled, not a fixed wait: on a busy CI machine the 0.3s lift can still be under way at 500ms.
+    let lift = '';
+    for (let t = 0; t < 30 && !lift.includes('-4'); t++) {
       await page.waitForTimeout(100);
-      hover = await card.evaluate((e) => ({ c: getComputedStyle(e).borderTopColor, t: getComputedStyle(e).transform }));
-      if (hover.c !== rest && hover.t.includes('-3')) break;
+      lift = await card.evaluate((e) => getComputedStyle(e).transform);
     }
-    check(hover.c !== rest && hover.t.includes('-3'), `${name} motion: cards lift and tint on hover`);
+    check(lift.includes('-4'), `${name} motion: cards lift on hover (${lift})`);
+    await page.close();
+  }
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await noBanner(page);
+    await page.goto(base + '/', { waitUntil: 'load' });
+    const menu = page.locator('#menu');
+    const button = page.locator('.menu-btn');
+    const closed = await menu.isHidden();
+    await button.click();
+    const open = (await menu.isVisible()) && (await button.getAttribute('aria-expanded')) === 'true';
+    await page.keyboard.press('Escape');
+    const shut = (await menu.isHidden()) && (await button.getAttribute('aria-expanded')) === 'false';
+    check(closed && open && shut, `${name} phone menu: the button opens the nav and Escape closes it`);
     await page.close();
   }
   {
@@ -204,13 +214,12 @@ for (const name of browsers) {
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => ({
       running: document.getAnimations().length,
-      edge: getComputedStyle(document.querySelector('.eg')).strokeDashoffset,
-      scan: getComputedStyle(document.querySelector('.scan')).display,
-      comet: getComputedStyle(document.querySelector('.pg-head')).opacity,
-      cell: getComputedStyle(document.querySelector('.graph-h .pg-cell')).opacity,
-      bar: document.querySelector('.cards .bar').getBoundingClientRect().width / document.querySelector('.cards .track').getBoundingClientRect().width,
+      line: getComputedStyle(document.querySelector('.chart-d .ap-draw')).strokeDashoffset,
+      cards: getComputedStyle(document.querySelector('.chart-d .ap-bub')).opacity,
+      bubble: getComputedStyle(document.querySelector('.hq-still .hq-text')).opacity,
+      section: getComputedStyle(document.querySelector('.pros-card')).opacity,
     }));
-    check(r.running === 0 && ['0', '0px'].includes(r.edge) && r.scan === 'none' && Math.abs(r.bar - 0.46) < 0.01 && r.comet === '0' && r.cell === '1',
+    check(r.running === 0 && ['0', '0px'].includes(r.line) && r.cards === '1' && r.bubble === '1' && r.section === '1',
       `${name} reduced motion: nothing moves and every final state shows (${JSON.stringify(r)})`);
     await ctx.close();
   }
@@ -218,9 +227,12 @@ for (const name of browsers) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto(base + '/', { waitUntil: 'load' });
-    await page.waitForTimeout(3500);
-    const w = await page.evaluate(() => document.querySelector('.cards .bar').getBoundingClientRect().width);
-    check(w > 50, `${name} without JavaScript: animations still run (bar ${w.toFixed(0)}px)`);
+    await page.waitForTimeout(2000);
+    const r = await page.evaluate(() => ({
+      line: parseFloat(getComputedStyle(document.querySelector('.chart-d .ap-draw')).strokeDashoffset),
+      section: getComputedStyle(document.querySelector('.pros-card')).opacity,
+    }));
+    check(r.line < 1 && r.section === '1', `${name} without JavaScript: everything shows and the chart still draws (${JSON.stringify(r)})`);
     await ctx.close();
   }
   for (const p of [...PAGES, '/missing-page']) {
@@ -257,13 +269,15 @@ for (const name of browsers) {
     });
     const page = await ctx.newPage();
     const errors = [];
-    // A request the check cut short is not a site error. Chromium says "net::ERR_FAILED"; WebKit on
-    // Linux (CI only) says "... due to access control checks" and hits the 64Kb keepalive cap with
-    // Clarity's unload beacons. A real cross-origin refusal still fails: WebKit logs it first as
+    // A request the check cut short is not a site error. Chromium says "net::ERR_FAILED"; WebKit
+    // says "... due to access control checks" and hits the 64Kb keepalive cap with Clarity's and
+    // PostHog's unload beacons. A real cross-origin refusal still fails: WebKit logs it first as
     // "not allowed by Access-Control-Allow-Origin".
     const cutShort = /net::ERR_FAILED|due to access control checks|queued data of 64Kb for keepalive/;
     page.on('console', (m) => m.type() === 'error' && !cutShort.test(m.text()) && errors.push(m.text()));
-    page.on('pageerror', (e) => errors.push(e.message));
+    // PostHog's own script leaves some of those refusals unhandled (its recording upload, and a blob it
+    // loads while the page reloads), so WebKit also reports them as page errors (seen 19 Dec 2026).
+    page.on('pageerror', (e) => !cutShort.test(e.message) && errors.push(e.message));
     const until = async (test) => {
       for (let t = 0; t < 48 && !test(); t++) await page.waitForTimeout(250);
       return test();
@@ -317,6 +331,14 @@ for (const name of browsers) {
       await page.reload({ waitUntil: 'load' });
       await page.waitForTimeout(3000);
       check(!tracked.length, `${name} consent: nothing loads after "Reject all", on that page or the next (${tracked.length} requests)`);
+      // CookieYes's round button for changing the choice must stay clear of the sticky phone button.
+      const overlap = await page.evaluate(() => {
+        const a = document.querySelector('.cky-btn-revisit-wrapper')?.getBoundingClientRect();
+        const b = document.querySelector('.sticky-cta .liq-btn')?.getBoundingClientRect();
+        if (!a?.width || !b?.width) return -1;
+        return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+      });
+      check(overlap === 0, `${name} consent @${width}px: the cookie button stays clear of the sticky button (${overlap < 0 ? 'one of them is missing' : overlap + 'px² overlap'})`);
     }
     check(!errors.length, `${name} consent (${choice}): no console errors${errors.length ? ': ' + [...new Set(errors)].map((e) => e.slice(0, 160)).join('; ') : ''}`);
     await ctx.close();

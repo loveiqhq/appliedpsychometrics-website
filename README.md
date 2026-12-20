@@ -8,60 +8,70 @@ with no build step, hosted on AWS since 6 December 2026 (S3 behind CloudFront, d
 ## Where the design comes from
 
 It is built from the Claude Design canvas
-[Applied Psychometrics — Mapping the human mind](https://claude.ai/artifact/PbdVXZwcLxnnNkkiyrMVnp).
-`design/Main.dc.html` is the artboard it was built from (canvas version `1790682926-d106`,
-29 Sep 2026). At 1200px and wider the page matches it pixel for pixel. Narrower screens get an
-adapted layout, including phone versions of the loop and psychograph diagrams.
+[Website / Homepage / Draft](https://claude.ai/artifact/CxrwG2tPMhmK7Z6aSUXhHP) (Marcus), canvas
+version `1797674105-4644` (19 Dec 2026). Copies of its boards are in `design/`:
+
+- `Main-3vl0.dc.html`, the homepage at 1440px, and `Mobile.dc.html`, the homepage at 390px. Both
+  import `Hero.dc.html`, the hero.
+- `Legal-*.dc.html`, six of the eight boards on the canvas's Legal page. Its Privacy and Cookies
+  boards are not copied: they describe the LoveIQ product, not this site (see below).
+
+At 1440px the homepage matches the desktop board section by section, and at 390px the phone
+board, apart from the differences below. Widths in between get an adapted layout: the header
+folds into a menu at 900px and narrower, where the steps and the chart also switch to their
+phone versions; the rest of the phone layout starts at 720px.
 
 A later change to the canvas does not reach the site by itself: copy it into `public/` by hand
 and run the check below.
 
 ### Deliberate differences from the canvas
 
-- Copy: "tests win attention", "improve their lives", "behaviour" (the page's British spelling),
-  and "every one of our instruments, every claim, every report and every signal … This ensures".
-- Screening language, per the strategy's "screening, not diagnosis": the values strip says
-  "Mental screening & assessment" and the psychograph text says "screening, intervention and
-  outcome".
-- The stray orange "I" in "INSTRUMENT LIBRARY" is grey like the other section labels.
-- The library cards' descriptions state each test's size, at Marcus's request (2026-10-01): the
-  canvas called the 29-item depression test a "nine-item screen". Each now reads "29 items built on
-  the PHQ-9 …", and likewise for the other three. The PHQ-9 (9 items), GAD-7 (7), UCLA-3 (3) and
-  SDI-2 (14) are the instruments inside the tests; the item counts and minutes are Marcus's.
-- A CookieYes consent banner, styled in the site's type and colours (see "Analytics and consent").
-- The loop diagram's labels, at Marcus's request (2026-10-03): "Named problem" is now "Challenge named",
-  and the report and subscription show what they give, "Understanding" and "Education", instead of
-  their prices (€20–60, €9–49 / mo).
-- The footer names the company in full, "UG (haftungsbeschränkt)", and links to real Imprint,
-  Privacy and Contact pages instead of placeholders.
-- Hover effects the canvas declared but its inline styles blocked now work (button borders,
-  card tint, chip colour). The footer underline covers the word, not the whole column.
-- Animations lower on the page start when they scroll into view instead of at page load.
-- The psychograph's motion is new. On the canvas it looped every 9 seconds, with every cell
-  blinking off and on and the dashed lines marching. Now it builds once, when scrolled into view:
-  the sources, then the connectors, then a band of light sweeping across the weeks, then each
-  dimension's marker gliding to its value. After that it stays calm, with an occasional point of
-  data travelling from a source into its row. Hovering a row or a source isolates it. The
-  resting picture is still the canvas's, pixel for pixel. Both versions of the diagram are
-  generated: to change them or their timing, edit `tools/psychograph.py` and run
-  `python3 tools/psychograph.py`.
-- With "reduce motion" on, the network lines now show (on the canvas they stayed invisible).
-- Below 1200px (the canvas has no smaller layouts): headings wrap into balanced lines,
-  paragraphs avoid a single word on their last line, and hyphenated words such as "re-test"
-  and "sign-off" never split across lines. Tablets (768-1023px) get a horizontal loop diagram
-  spaced for their width; phones get a vertical one.
-- The hero and the instrument library no longer have fixed heights, so larger text (browser
-  settings, accessibility tools) makes them grow instead of being clipped or overlapping.
+- Links without a clear destination are left out, per Marcus (18 Dec 2026): "Sign up", the
+  manifesto's button and the phone's "See all". So is the Features section and its menu item: the
+  boards import a `FeaturesV2` board that no longer exists on the canvas.
+- "Get notified" and "Get in touch" open an email to hello@loveiq.org with the subject filled in.
+  The site has no form backend, and its Content-Security-Policy allows no form posts.
+- The hero shows a still image instead of the video: the Content-Security-Policy has no
+  `media-src`, so a video would be blocked.
+- "Coming soon" is in sentence case, like every eyebrow (Mark, 14 Dec 2026).
+- Each element has one entrance (the boards stack a fade-up and a fly-in), and entrances start
+  when they scroll into view, through the reveal script that was already in the page. The offer
+  card slides in from the right.
+- The chart scales with its column. At 900px and narrower it switches to the phone board's chart.
+- Violet text on the light grey background uses the darker violet `#561dbd`: the boards' `#795fc8`
+  reaches 4.4:1 there, under the 4.5:1 WCAG AA asks for. This applies to "Supported by AI", "Get
+  notified", the offer's "+" and the current page in the legal footer.
+- On phones, buttons keep their natural width, as the phone board renders them (its full-width
+  rule reaches the components' wrappers, not the buttons).
+- The phone menu opens as a panel below the header; the boards don't show an open menu.
+- On desktop the challenge cards are all the same height (on the board the active cards are 2px
+  taller than the coming-soon ones).
+- The privacy policy keeps the text that was live before this redesign, in the new layout: the
+  canvas's Privacy and Cookies boards describe the LoveIQ product (accounts, Mira, Stripe, Google
+  Ads), not this site, and leave out the cookies it sets. The cookie policy page waits for a
+  corrected text; until then the cookie details are in the privacy policy's section 2
+  (`/privacy#cookies`), and the footer links to seven pages.
+- The cookie settings page has one button that opens CookieYes's own preferences window instead
+  of the board's switches: CookieYes keeps the consent record, and the board's Advertising switch
+  has nothing to switch on this site.
+- On phones, CookieYes's round button for changing the choice sits above the homepage's sticky
+  "Find your challenge" bar instead of covering it.
+- The favicons and the social card (`og.jpg`) are new, made from the logo and the hero for this
+  release: the canvas has neither.
 - Fonts are served from this domain instead of Google Fonts, so no visitor data goes to Google.
 - Links to loveiq.org carry `utm_source=appliedpsychometrics.org` so LoveIQ's funnel counts
   these visitors as coming from here rather than as "Direct".
 
 ## Editing
 
-- The pages are `public/index.html`, `imprint.html`, `privacy.html` and `404.html`. The header
-  and footer are repeated in all four.
-- All styles are in `public/site.css`. Everything above the media queries is the canvas's
-  1440px values; the media queries at the end hold the narrower layouts.
+- The pages are `public/index.html`, the seven legal pages (`privacy.html`,
+  `cookie-settings.html`, `imprint.html`, `terms.html`, `terms-of-use.html`,
+  `subscription-terms.html`, `disclaimer.html`) and `404.html`. The legal pages and the 404 page
+  share one header and footer, repeated in each.
+- `public/home.js` opens and closes the phone menu.
+- All styles are in `public/site.css`: the canvas's tokens and design-system components first,
+  then the sections at 1440px, then the narrower layouts (900px and 720px) and the cookie
+  banner's overrides.
 - The small script in the `<head>` of `index.html` is allowed by its hash in the
   Content-Security-Policy. It is kept in `vercel.json`, and CloudFront serves the copy in loveiq's
   `infra/lib/sites-stack.ts`: change both (the deploy fails while they differ). If you change the
@@ -126,9 +136,10 @@ all". Data requests are aborted, so a check never records a visit. PostHog ignor
 browsers, so the check tells the page it is not one. Both scripts answer `log.cookieyes.com`
 themselves, so a run uses none of the monthly banner loads and adds nothing to the consent log.
 
-`node devices.mjs [url]` loads all four pages on every phone, tablet and foldable profile
+`node devices.mjs [url]` loads the homepage, the imprint, the privacy page, the cookie settings page
+and the 404 page on every phone, tablet and foldable profile
 Playwright has, in portrait and landscape, plus ten desktop sizes and a 280px folded phone
-(211 profiles, 844 page loads). Each runs in its own engine with touch and pixel density
+(211 profiles, 1,055 page loads). Each runs in its own engine with touch and pixel density
 emulated, and the run fails on horizontal scrolling, content escaping the screen, text wider
 than its box, overlapping text, or crowded tap targets under 24px.
 
@@ -156,6 +167,5 @@ has the sitemap. On united-domains a TXT record's host goes in the "Subdomain / 
 
 ## Fonts
 
-IBM Plex Sans and IBM Plex Mono (© IBM Corp.) and Instrument Serif (© The Instrument Serif
-Project Authors), all under the SIL Open Font License 1.1. The files are Google Fonts' latin and
-latin-ext subsets.
+Lora (© The Lora Project Authors) and Manrope (© The Manrope Project Authors), both under the SIL
+Open Font License 1.1: the variable font files from the canvas's design system.
