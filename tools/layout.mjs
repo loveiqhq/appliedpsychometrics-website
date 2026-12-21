@@ -12,7 +12,9 @@ export async function layoutIssues(page) {
     };
     const label = (el) => `${el.tagName.toLowerCase()}.${String(el.className.baseVal ?? el.className).trim().replace(/\s+/g, '.')}`;
     for (const el of document.querySelectorAll('body *')) {
-      if (!shown(el) || (el.closest('svg') && el.tagName !== 'svg')) continue;
+      // decoration hidden from assistive tech (the bubbles' trailing dots) isn't content; the page-width
+      // check still catches it pushing the page sideways
+      if (!shown(el) || (el.closest('svg') && el.tagName !== 'svg') || el.closest('[aria-hidden="true"]')) continue;
       const b = el.getBoundingClientRect();
       if ((b.right > vw + 0.5 || b.left < -0.5) && !clipped(el)) out.push(`${label(el)} escapes the screen`);
       const inline = ['svg', 'a', 'span', 'b', 'i', 'em'].includes(el.tagName.toLowerCase());
@@ -32,8 +34,9 @@ export async function layoutIssues(page) {
       const crowded = targets.some((o) => o !== t && (gap(c, o.b) < 12 || (small(o) && Math.hypot(c[0] - centre(o)[0], c[1] - centre(o)[1]) < 24)));
       if (crowded) out.push(`tap target "${t.a.textContent.trim().slice(0, 20)}" is ${t.b.width.toFixed(0)}x${t.b.height.toFixed(0)}px and crowded`);
     }
+    // Text hidden from assistive tech is decoration (the hero's thought bubbles take turns in one spot).
     const texts = [...document.querySelectorAll('h1,h2,h3,p,li,span.m,a.btn,address,.chip,.v,text')]
-      .filter(shown)
+      .filter((el) => shown(el) && !el.closest('[aria-hidden="true"]'))
       .map((el) => ({ el, rs: [...el.getClientRects()].filter((r) => r.width > 1 && r.height > 1) }));
     for (let i = 0; i < texts.length; i++)
       for (let j = i + 1; j < texts.length; j++) {
@@ -53,13 +56,15 @@ export async function layoutIssues(page) {
   });
 }
 
-// Scroll through the page so every scroll-triggered block has been revealed once.
+// Scroll through the page so every scroll-triggered block has been revealed once. Instant jumps:
+// the site sets scroll-behavior: smooth, and each smooth scroll would cancel the one before.
 export async function revealAll(page) {
   await page.evaluate(async () => {
     for (let y = 0; y < document.documentElement.scrollHeight; y += Math.round(innerHeight * 0.6)) {
-      scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 30));
+      scrollTo({ top: y, behavior: 'instant' });
+      // two frames: the observer only looks when the page renders, which a busy machine does less often than every 30ms
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     }
-    scrollTo(0, 0);
+    scrollTo({ top: 0, behavior: 'instant' });
   });
 }

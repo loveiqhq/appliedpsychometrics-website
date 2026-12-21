@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Homepage header</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/loveiq/tokens.css">
+<link rel="stylesheet" href="ds/loveiq/components/bundle.css">
+<script src="ds/loveiq/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--violet,#795fc8)}a:hover{color:var(--violet-pill,#561dbd)}
+.hb{position:absolute;left:var(--x);top:var(--y);z-index:2;max-width:220px;box-sizing:border-box;animation:hb-in .9s cubic-bezier(.16,1,.3,1) var(--d) both,hb-float 9s ease-in-out calc(var(--d) + .9s) infinite alternate}
+.hb-text{display:flex;align-items:baseline;gap:10px;margin:0;padding:11px 18px 12px 14px;border-radius:18px;font-family:var(--font-serif);font-style:normal;font-weight:500;font-size:17px;line-height:1.35;letter-spacing:0;color:var(--ink,#161021);text-wrap:balance}
+.hb-mark{flex:none;width:6px;height:6px;border-radius:9999px;background:linear-gradient(135deg,#fe6839 0%,#bf66d9 50%,#958ef6 100%);transform:translateY(-2px)}
+.hb-text{position:relative}
+.hb-text{background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);box-shadow:0 1px 2px rgba(22,16,33,.05),0 16px 36px -14px rgba(191,102,217,.32),0 10px 24px -16px rgba(254,104,57,.28)}
+.hb-text::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(254,104,57,.55) 0%,rgba(191,102,217,.35) 45%,rgba(149,142,246,.6) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.hb-tail{position:absolute;z-index:1;width:18px;height:14px;filter:drop-shadow(0 4px 4px rgba(22,16,33,.08))}
+.hb-tail path{fill:#ffffff}
+.t-br .hb-tail{right:30px;bottom:-12px}
+.t-bl .hb-tail{left:30px;bottom:-12px;transform:scaleX(-1)}
+.t-tr .hb-tail{right:30px;top:-12px;transform:scaleY(-1)}
+.t-tl .hb-tail{left:30px;top:-12px;transform:scale(-1,-1)}
+.t-r .hb-tail{right:-15px;top:14px;transform:rotate(-90deg) scaleX(-1)}
+.t-l .hb-tail{left:-15px;top:14px;transform:rotate(90deg)}
+.hr{position:absolute;z-index:3;left:-64px;top:26%;width:280px;animation:hb-in .9s cubic-bezier(.16,1,.3,1) .6s both}
+.hr-shell{display:block;position:relative;padding:0 18px 0 32px;--h:58px}
+.hr-shell .hb-mark{position:absolute;left:16px;top:50%;transform:translateY(-50%)}
+.hr-win{height:var(--h);overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 20%,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 20%,#000 80%,transparent 100%)}
+.hr-track{animation:hr-roll 18s cubic-bezier(.65,0,.35,1) infinite}
+.hr-item{height:var(--h);display:flex;align-items:center}
+@keyframes hr-roll{0.00%,12.78%{transform:translateY(calc(var(--h) * -0))}16.67%,29.44%{transform:translateY(calc(var(--h) * -1))}33.33%,46.11%{transform:translateY(calc(var(--h) * -2))}50.00%,62.78%{transform:translateY(calc(var(--h) * -3))}66.67%,79.44%{transform:translateY(calc(var(--h) * -4))}83.33%,96.11%{transform:translateY(calc(var(--h) * -5))}100%{transform:translateY(calc(var(--h) * -6))}}
+.ht{position:absolute;z-index:3;top:var(--y);max-width:236px}
+.ht>.ht-text{opacity:0;animation:ht-life 12s cubic-bezier(.4,0,.2,1) var(--d) infinite}
+.ht>.hb-tail{opacity:0;animation:ht-tail 12s cubic-bezier(.4,0,.2,1) var(--d) infinite}
+@keyframes ht-tail{0%{opacity:0}6%{opacity:1}26%{opacity:1}34%{opacity:0}100%{opacity:0}}
+.ht.s-l{right:72%}.ht.s-r{left:68%}
+.ht-text{position:relative;display:flex;align-items:baseline;gap:8px;margin:0;padding:9px 15px 10px 12px;border-radius:16px;font-family:var(--font-serif);font-size:15px;font-weight:500;line-height:1.35;color:var(--ink,#161021);text-wrap:balance;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 1px 2px rgba(22,16,33,.05),0 14px 30px -14px rgba(191,102,217,.34),0 8px 20px -14px rgba(254,104,57,.3)}
+.ht-text::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(254,104,57,.55) 0%,rgba(191,102,217,.35) 45%,rgba(149,142,246,.6) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.ht-text .hb-mark{width:5px;height:5px}
+.ht .hb-tail{width:13px;height:10px}
+.ht.s-l .hb-tail{right:-11px;left:auto;top:12px;transform:rotate(-90deg) scaleX(-1)}
+.ht.s-r .hb-tail{left:-11px;right:auto;top:12px;transform:rotate(90deg)}
+.s-l{transform-origin:right center}.s-r{transform-origin:left center}
+@keyframes ht-life{0%{opacity:0;transform:translateY(10px) scale(.92);filter:blur(4px)}6%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}26%{opacity:1;transform:translateY(-8px) scale(1);filter:blur(0)}34%{opacity:0;transform:translateY(-22px) scale(.97);filter:blur(3px)}100%{opacity:0;transform:translateY(-22px) scale(.97);filter:blur(3px)}}
+.hq{position:absolute;z-index:3;top:var(--y);max-width:225px}
+.hq.s-l{right:77%}.hq.s-r{left:auto;right:calc(max(24px, (100vw - 1120px) / 2) + 16px);max-width:210px}.hq.s-c{left:30%}
+.hq.s-c{--sx:0px;--ax:50%}
+.hq-text{position:relative;margin:0;padding:16px 26px 17px;border-radius:28px;font-family:var(--font-serif);font-size:18px;font-weight:500;line-height:1.35;color:var(--ink,#161021);text-wrap:balance;opacity:0;animation:hq-bub 12s cubic-bezier(.37,0,.63,1) calc(var(--d) + .45s) infinite}
+.hq-text,.hq-dot{background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 0 0 1px rgba(191,102,217,.28),0 1px 2px rgba(22,16,33,.05),0 14px 30px -14px rgba(191,102,217,.34),0 8px 20px -14px rgba(254,104,57,.3)}
+.hq-text::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(254,104,57,.55) 0%,rgba(191,102,217,.35) 45%,rgba(149,142,246,.6) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.hq-dot{position:absolute;width:var(--s);height:var(--s);border-radius:9999px;left:calc(var(--ax) + var(--sx) * var(--k));top:calc(var(--ay) + var(--sy) * var(--k));opacity:0;animation:hq-dot 12s cubic-bezier(.37,0,.63,1) calc(var(--d) + (3 - var(--k)) * .15s) infinite}
+.hq-dot.k1{--k:1;--s:10px}.hq-dot.k2{--k:2;--s:7px}.hq-dot.k3{--k:3;--s:4.5px}
+.hq.s-l{--sx:11px}.hq.s-r{--sx:-11px}
+.hq.s-l.t-dn,.hq.s-l.t-up{--ax:calc(100% - 20px)}.hq.s-r.t-dn,.hq.s-r.t-up{--ax:20px}
+.hq.s-l.t-mid{--ax:calc(100% + 2px);--ay:55%;--sy:4px}.hq.s-r.t-mid{--ax:-2px;--ay:55%;--sy:4px}
+.hq.t-dn{--ay:calc(100% + 2px);--sy:10px}.hq.t-up{--ay:-2px;--sy:-10px}
+@keyframes hq-dot{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}6%{opacity:1;transform:translate(-50%,-50%) scale(1)}25%{opacity:1;transform:translate(-50%,calc(-50% - 5px)) scale(1)}33%{opacity:0;transform:translate(-50%,calc(-50% - 12px)) scale(.85)}100%{opacity:0;transform:translate(-50%,calc(-50% - 12px)) scale(.85)}}
+@keyframes hq-bub{0%{opacity:0;transform:translateY(12px) scale(.97);filter:blur(6px)}9%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}25%{opacity:1;transform:translateY(-6px) scale(1);filter:blur(0)}35%{opacity:0;transform:translateY(-16px) scale(.98);filter:blur(4px)}100%{opacity:0;transform:translateY(-16px) scale(.98);filter:blur(4px)}}
+.ap-pulse{animation:ap-pulse 2.4s ease-in-out infinite}
+@keyframes hb-in{from{opacity:0;transform:translateY(10px) scale(.96);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes hb-float{from{translate:0 0}to{translate:0 -6px}}
+@keyframes ap-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.45}}
+.hb-e-frame{position:absolute;top:72px;bottom:72px;left:52%;transform:translateX(-50%);aspect-ratio:1/1;border-radius:24px;overflow:hidden;background:#4a3a33;box-shadow:0 1px 2px rgba(22,16,33,.06),0 30px 60px -24px rgba(22,16,33,.35)}
+.hq-box{position:absolute;z-index:3;top:72px;bottom:72px;left:52%;transform:translateX(-50%);aspect-ratio:1/1;pointer-events:none}
+.hq-box .hq.s-l{left:auto;right:calc(100% - 40px)}
+.hq-box .hq.s-r{left:auto;right:0;max-width:210px}
+.hq-box .hq.s-c{left:16%;right:auto}
+.hq-text,.hq-dot{will-change:transform,opacity}
+.hq-box .hq{max-width:none!important;width:max-content}
+.hq-box .hq-text{white-space:nowrap;font-size:17px;padding:14px 24px 15px}
+.hb-e-glow{position:absolute;top:8px;bottom:8px;left:52%;transform:translateX(-50%);aspect-ratio:1/1;border-radius:9999px;background:radial-gradient(closest-side at 62% 58%,rgba(149,142,246,0.20) 0%,rgba(149,142,246,0) 100%),radial-gradient(closest-side at 38% 42%,rgba(254,104,57,0.10) 0%,rgba(254,104,57,0) 100%);pointer-events:none}
+.hb-e-ring{position:absolute;top:72px;bottom:72px;left:52%;transform:translate(calc(-50% + 16px),16px);aspect-ratio:1/1;border-radius:24px;border:1px solid rgba(121,95,200,.3)}
+.hf-glow{position:absolute;top:50%;left:50%;width:min(620px,96%);aspect-ratio:1/1;transform:translate(-44%,-50%);border-radius:9999px;background:radial-gradient(circle,rgba(191,102,217,.16) 0%,rgba(149,142,246,.10) 42%,rgba(149,142,246,0) 70%);pointer-events:none}
+.hf-frame{position:absolute;top:48px;bottom:48px;left:50%;transform:translateX(-50%);aspect-ratio:4/5;border-radius:9999px 9999px 28px 28px;overflow:hidden;background:#4a3a33;box-shadow:0 1px 2px rgba(22,16,33,.06),0 30px 60px -24px rgba(22,16,33,.35)}
+.hf-arc{position:absolute;top:48px;bottom:48px;left:50%;transform:translate(calc(-50% + 18px),18px);aspect-ratio:4/5;border-radius:9999px 9999px 28px 28px;border:1px solid rgba(121,95,200,.3)}
+.hf-chip{position:absolute;z-index:4;left:calc(50% + 96px);bottom:64px;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:9999px;font-size:14px;font-weight:700;color:var(--ink,#161021);white-space:nowrap;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 0 0 1px rgba(191,102,217,.28),0 14px 30px -14px rgba(191,102,217,.34)}
+.hf-eyebrow{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;margin:0 0 -8px;padding:7px 14px;border-radius:9999px;background:var(--surface-lilac,#f3ecff);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--violet-pill,#561dbd)}
+.hg-frame{position:absolute;top:56px;bottom:56px;left:50%;transform:translateX(-50%);aspect-ratio:4/5;border-radius:32px;overflow:hidden;background:#4a3a33;box-shadow:0 1px 2px rgba(22,16,33,.06),0 30px 60px -24px rgba(22,16,33,.35)}
+.hg-ring{position:absolute;top:46px;bottom:46px;left:50%;transform:translateX(-50%);aspect-ratio:4/5;border-radius:40px;padding:1.5px;background:var(--gradient-ring,linear-gradient(135deg,#fe6839 0%,#bf66d9 50%,#958ef6 100%));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.7}
+.hg-dots{position:absolute;top:0;bottom:0;right:0;width:62%;background-image:radial-gradient(rgba(121,95,200,.24) 1.2px,transparent 1.6px);background-size:20px 20px;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 45%);mask-image:linear-gradient(90deg,transparent 0%,#000 45%);pointer-events:none}
+@media (min-width:721px){.hb-e-fade{display:none}}
+@media (max-width:720px){
+.hb-e-frame{top:0;bottom:0;left:0;right:0;transform:none;aspect-ratio:auto;border-radius:0;box-shadow:none}
+.hb-e-ring{display:none}
+.hb-e-glow{display:none}
+.hq-box{top:0;bottom:0;left:0;right:0;transform:none;aspect-ratio:auto}
+.hq-box .hq{width:auto;max-width:46%!important}
+.hq-box .hq-text{white-space:normal;font-size:14px;padding:11px 16px 12px}
+.hf-frame,.hg-frame{top:0;bottom:0;left:0;right:0;transform:none;aspect-ratio:auto;border-radius:0;box-shadow:none}
+.hf-arc,.hf-glow,.hg-ring,.hg-dots{display:none}
+.hb{left:var(--mx);top:var(--my);max-width:50%}
+.hb-text{font-size:14.5px;padding:8px 12px 9px 10px;gap:7px;border-radius:14px}
+.hb-m-hide{display:none}
+.hb-ctas>*{flex:1 1 100%;justify-content:center;box-sizing:border-box}
+.hb-b-photo{min-height:440px!important}
+.hb-sec-b .hb{max-width:35%}
+.hr{left:4%;top:auto;bottom:6%;width:72%}
+.ht{top:var(--my);max-width:48%}
+.ht.s-l{right:auto;left:4%}.ht.s-r{left:auto;right:4%}
+.ht-text{font-size:13.5px;padding:8px 12px 9px 10px;border-radius:14px}
+.ht.s-l .hb-tail{left:22px;right:auto;top:-9px;transform:scale(-1,-1)}
+.ht.s-r .hb-tail{right:22px;left:auto;top:-9px;transform:scaleY(-1)}
+.hq{max-width:46%!important;width:auto;transform:none;right:auto!important;left:auto!important}
+.hq-text{font-size:14px;padding:11px 16px 12px;border-radius:20px;animation-name:hq-bub-m;animation-duration:18s;animation-delay:calc(var(--d) * 1.5 + .45s)}
+.hq-dot{animation-name:hq-dot-m;animation-duration:18s;animation-delay:calc(var(--d) * 1.5 + (3 - var(--k)) * .15s)}
+.hq.hq.m-tl{left:3%!important;top:4%;max-width:36%!important}
+.hq.hq.m-tr{right:3%!important;top:4%;max-width:34%!important}
+.hq.hq.m-rm{left:71%!important;top:30%;max-width:27%!important}
+.hq.hq.m-bl{left:3%!important;top:72%}
+.hq.hq.m-br{right:3%!important;top:72%}
+.hq.hq.hq.m-tl{--ax:calc(100% - 18px);--ay:calc(100% + 2px);--sx:7px;--sy:8px}
+.hq.hq.hq.m-tr{--ax:18px;--ay:calc(100% + 2px);--sx:-7px;--sy:8px}
+.hq.hq.hq.m-rm{--ax:-2px;--ay:45%;--sx:-7px;--sy:2px}
+.hq.hq.hq.m-bl{--ax:calc(100% - 18px);--ay:-2px;--sx:7px;--sy:-8px}
+.hq.hq.hq.m-br{--ax:18px;--ay:-2px;--sx:-7px;--sy:-8px}
+@keyframes hq-bub-m{0%{opacity:0;transform:translateY(6px) scale(.96)}3%{opacity:1;transform:none}19%{opacity:1;transform:translateY(-4px)}23%{opacity:0;transform:translateY(-10px)}100%{opacity:0;transform:translateY(-10px)}}
+@keyframes hq-dot-m{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}2.5%{opacity:1;transform:translate(-50%,-50%) scale(1)}19%{opacity:1;transform:translate(-50%,calc(-50% - 4px))}22%{opacity:0;transform:translate(-50%,calc(-50% - 8px))}100%{opacity:0;transform:translate(-50%,calc(-50% - 8px))}}
+.hr-shell{--h:50px;padding:0 14px 0 28px;border-radius:16px}
+.hr-shell .hb-mark{left:13px}
+.hr.t-r .hb-tail{right:30px;left:auto;top:-12px;transform:scaleY(-1)}
+.hb-sec-b .hb-text{font-size:14px;line-height:1.35;padding:8px 11px 9px}
+.hb-b-text{padding:40px 20px 32px!important}
+.hb-b-fade{background:linear-gradient(180deg,#ffffff 0%,rgba(255,255,255,0) 20%)!important}
+}
+@media (prefers-reduced-motion:reduce){.hb,.ap-pulse,.hr,.hr-track{animation:none}.hr-video{display:none}.ht>.ht-text,.ht>.hb-tail{animation:none;opacity:0}.ht.ht-still>.ht-text,.ht.ht-still>.hb-tail{opacity:1}.hq-text,.hq-dot{animation:none;opacity:0}.hq-still .hq-text{opacity:1}.hq-still .hq-dot{opacity:1;transform:translate(-50%,-50%)}}
+</style>
+</helmet>
+<div style="font-family: var(--font-sans); color: var(--ink, #161021)">
+<sc-if value="{{isA}}" hint-placeholder-val="{{true}}">
+<section aria-label="Introduction" style="position: relative; overflow: hidden; background: var(--surface, #ffffff)">
+<div aria-hidden="true" style="position: absolute; top: 4%; right: 8%; width: 640px; height: 640px; border-radius: 9999px; background: radial-gradient(circle, rgba(149,142,246,0.16) 0%, rgba(149,142,246,0) 66%); pointer-events: none"></div>
+<div style="position: relative; max-width: 1120px; margin: 0 auto; padding: 64px 24px 104px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 56px 80px">
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<x-import component-from-global-scope="LoveIQ.Headline" size="xl" as="h1">Start improving <x-import component-from-global-scope="LoveIQ.Accent" tone="gradient">your challenges.</x-import></x-import>
+<p style="margin: 0; max-width: 460px; font-family: var(--font-serif); font-size: 20px; line-height: 1.55; color: var(--ink-body, #3f3a4d); text-wrap: pretty">Discover potential root causes and work with <b style="font-weight: 600; color: var(--ink, #161021)">real coaches</b> paired with <b style="font-weight: 600; color: var(--ink, #161021)">technology &amp; AI</b> for more effective mental growth.</p>
+<div class="hb-ctas" style="display: flex; flex-wrap: wrap; gap: var(--space-16, 16px); align-items: center; ">
+<x-import component-from-global-scope="LoveIQ.Button" variant="gradient" arrow="{{yes}}" href="#challenges">Find your challenge</x-import>
+<x-import component-from-global-scope="LoveIQ.Button" variant="outline" href="#how">How it works</x-import>
+</div>
+</div>
+<div style="flex: 1 1 460px; min-width: 0; display: flex; justify-content: center">
+<div style="position: relative; width: 100%; max-width: 560px; aspect-ratio: 560 / 640">
+<div aria-hidden="true" style="position: absolute; left: 13%; right: 13%; top: 2%; bottom: 4%; transform: translate(16px, 16px); border-radius: 24px; border: 1px solid rgba(121,95,200,0.30)"></div>
+<div style="position: absolute; left: 13%; right: 13%; top: 2%; bottom: 4%; border-radius: 24px; overflow: hidden; background: #4a3a33; box-shadow: 0 1px 2px rgba(22,16,33,0.06), 0 30px 60px -24px rgba(22,16,33,0.35)">
+<img src="/_blob/f14453e8f086e09be2d79809a66438d6" alt="A man in a green corduroy shirt and a mustard knit sweater scratches his head, puzzled, in a wallpapered room with a coral lamp." style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%">
+</div>
+<div class="hb t-br" style="--x: 0%; --y: 7%; --mx: 0%; --my: 2%; --d: 0.60s"><p class="hb-text"><span aria-hidden="true" class="hb-mark"></span>I cannot stop overthinking</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="hb t-bl" style="--x: 62%; --y: 13%; --mx: 50%; --my: 9%; --d: 0.82s"><p class="hb-text"><span aria-hidden="true" class="hb-mark"></span>I do not feel good enough</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="hb t-tr hb-m-hide" style="--x: 0%; --y: 45%; --mx: 0%; --my: 45%; --d: 1.04s"><p class="hb-text"><span aria-hidden="true" class="hb-mark"></span>I feel distant from my partner</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="hb t-tl" style="--x: 63%; --y: 50%; --mx: 50%; --my: 47%; --d: 1.26s"><p class="hb-text"><span aria-hidden="true" class="hb-mark"></span>I cannot switch off after work</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="hb t-tr" style="--x: 6%; --y: 79%; --mx: 0%; --my: 76%; --d: 1.48s"><p class="hb-text"><span aria-hidden="true" class="hb-mark"></span>I struggle to sleep well</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+</div>
+</div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{isB}}" hint-placeholder-val="{{false}}">
+<section class="hb-sec-b" aria-label="Introduction" style="position: relative; overflow: hidden; background: #ffffff; color: var(--ink, #161021)">
+<div style="display: flex; flex-wrap: wrap; min-height: 720px">
+<div class="hb-b-text" style="position: relative; z-index: 1; flex: 1 1 520px; min-width: 0; box-sizing: border-box; padding: 88px 56px 88px max(24px, calc((100vw - 1120px) / 2)); display: flex; flex-direction: column; justify-content: center; gap: 28px">
+<x-import component-from-global-scope="LoveIQ.Headline" size="xl" as="h1">Start improving <x-import component-from-global-scope="LoveIQ.Accent" tone="gradient">your challenges.</x-import></x-import>
+<p style="margin: 0; max-width: 460px; font-family: var(--font-serif); font-size: 20px; line-height: 1.55; color: var(--ink-body, #3f3a4d); text-wrap: pretty">Discover potential root causes and work with <b style="font-weight: 600; color: var(--ink, #161021)">real coaches</b> paired with <b style="font-weight: 600; color: var(--ink, #161021)">technology &amp; AI</b> for more effective mental growth.</p>
+<div class="hb-ctas" style="display: flex; flex-wrap: wrap; gap: var(--space-16, 16px); align-items: center; ">
+<x-import component-from-global-scope="LoveIQ.Button" variant="gradient" arrow="{{yes}}" href="#challenges">Find your challenge</x-import>
+<x-import component-from-global-scope="LoveIQ.Button" variant="outline" href="#how">How it works</x-import>
+</div>
+</div>
+<div class="hb-b-photo" style="position: relative; flex: 1 1 560px; min-width: 0; min-height: 520px">
+<img src="/_blob/f14453e8f086e09be2d79809a66438d6" alt="A man in a green corduroy shirt and a mustard knit sweater scratches his head, puzzled, in a wallpapered room with a coral lamp." style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 18%">
+<div aria-hidden="true" class="hb-b-fade" style="position: absolute; inset: 0; background: linear-gradient(90deg, #ffffff 0%, rgba(255,255,255,0.6) 10%, rgba(255,255,255,0) 26%); pointer-events: none"></div>
+<div class="hb t-br" style="--x: 6%; --y: 8%; --mx: 4%; --my: 5%; --d: 0.60s"><p class="hb-text"><span aria-hidden="true" class="hb-mark"></span>I cannot stop overthinking</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="hb t-bl" style="--x: 62%; --y: 6%; --mx: 61%; --my: 9%; --d: 0.82s"><p class="hb-text"><span aria-hidden="true" class="hb-mark"></span>I do not feel good enough</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="hb t-r hb-m-hide" style="--x: 3%; --y: 41%; --mx: 3%; --my: 41%; --d: 1.04s"><p class="hb-text"><span aria-hidden="true" class="hb-mark"></span>I feel distant from my partner</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="hb t-l" style="--x: 65%; --y: 37%; --mx: 61%; --my: 55%; --d: 1.26s"><p class="hb-text"><span aria-hidden="true" class="hb-mark"></span>I cannot switch off after work</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="hb t-tr" style="--x: 9%; --y: 73%; --mx: 4%; --my: 51%; --d: 1.48s"><p class="hb-text"><span aria-hidden="true" class="hb-mark"></span>I struggle to sleep well</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+</div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{isC}}" hint-placeholder-val="{{false}}">
+<section aria-label="Introduction" style="position: relative; overflow: hidden; background: #ffffff; color: var(--ink, #161021)">
+<div style="display: flex; flex-wrap: wrap; min-height: 720px">
+<div class="hb-b-text" style="position: relative; z-index: 1; flex: 1 1 520px; min-width: 0; box-sizing: border-box; padding: 88px 56px 88px max(24px, calc((100vw - 1120px) / 2)); display: flex; flex-direction: column; justify-content: center; gap: 28px">
+<x-import component-from-global-scope="LoveIQ.Headline" size="xl" as="h1">Start improving <x-import component-from-global-scope="LoveIQ.Accent" tone="gradient">your challenges.</x-import></x-import>
+<p style="margin: 0; max-width: 460px; font-family: var(--font-serif); font-size: 20px; line-height: 1.55; color: var(--ink-body, #3f3a4d); text-wrap: pretty">Discover potential root causes and work with <b style="font-weight: 600; color: var(--ink, #161021)">real coaches</b> paired with <b style="font-weight: 600; color: var(--ink, #161021)">technology &amp; AI</b> for more effective mental growth.</p>
+<div class="hb-ctas" style="display: flex; flex-wrap: wrap; gap: var(--space-16, 16px); align-items: center; ">
+<x-import component-from-global-scope="LoveIQ.Button" variant="gradient" arrow="{{yes}}" href="#challenges">Find your challenge</x-import>
+<x-import component-from-global-scope="LoveIQ.Button" variant="outline" href="#how">How it works</x-import>
+</div>
+</div>
+<div class="hb-b-photo" style="position: relative; flex: 1 1 560px; min-width: 0; min-height: 520px">
+<img src="/_blob/90623d511b39362fa1347ff2c24eca6f" alt="" style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%">
+<video class="hr-video" src="/_blob/640fbeb689ad301d6f6dacac17d292fa" poster="/_blob/90623d511b39362fa1347ff2c24eca6f" autoPlay="{{yes}}" muted="{{yes}}" loop="{{yes}}" playsInline="{{yes}}" ref="{{vidRef}}" aria-label="A woman with wavy hair in a green corduroy jacket smiles gently in a wallpapered room with a coral lamp." style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%"></video>
+<div aria-hidden="true" class="hb-b-fade" style="position: absolute; inset: 0; background: linear-gradient(90deg, #ffffff 0%, rgba(255,255,255,0.6) 10%, rgba(255,255,255,0) 26%); pointer-events: none"></div>
+<div class="hr t-r">
+<div class="hb-text hr-shell"><span aria-hidden="true" class="hb-mark"></span><div class="hr-win" role="marquee" aria-label="Challenges people bring: I cannot stop overthinking; I do not feel good enough; I feel distant from my partner; I cannot switch off after work; I struggle to sleep well; I have low libido"><div class="hr-track"><span class="hr-item">I cannot stop overthinking</span><span class="hr-item">I do not feel good enough</span><span class="hr-item">I feel distant from my partner</span><span class="hr-item">I cannot switch off after work</span><span class="hr-item">I struggle to sleep well</span><span class="hr-item">I have low libido</span><span class="hr-item">I cannot stop overthinking</span></div></div></div>
+<svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg>
+</div>
+</div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{isD}}" hint-placeholder-val="{{false}}">
+<section aria-label="Introduction" style="position: relative; overflow: hidden; background: #ffffff; color: var(--ink, #161021)">
+<div style="display: flex; flex-wrap: wrap; min-height: 720px">
+<div class="hb-b-text" style="position: relative; z-index: 1; flex: 1 1 520px; min-width: 0; box-sizing: border-box; padding: 88px 56px 88px max(24px, calc((100vw - 1120px) / 2)); display: flex; flex-direction: column; justify-content: center; gap: 28px">
+<x-import component-from-global-scope="LoveIQ.Headline" size="xl" as="h1">Start improving <x-import component-from-global-scope="LoveIQ.Accent" tone="gradient">your challenges.</x-import></x-import>
+<p style="margin: 0; max-width: 460px; font-family: var(--font-serif); font-size: 20px; line-height: 1.55; color: var(--ink-body, #3f3a4d); text-wrap: pretty">Discover potential root causes and work with <b style="font-weight: 600; color: var(--ink, #161021)">real coaches</b> paired with <b style="font-weight: 600; color: var(--ink, #161021)">technology &amp; AI</b> for more effective mental growth.</p>
+<div class="hb-ctas" style="display: flex; flex-wrap: wrap; gap: var(--space-16, 16px); align-items: center; ">
+<x-import component-from-global-scope="LoveIQ.Button" variant="gradient" arrow="{{yes}}" href="#challenges">Find your challenge</x-import>
+<x-import component-from-global-scope="LoveIQ.Button" variant="outline" href="#how">How it works</x-import>
+</div>
+</div>
+<div class="hb-b-photo" style="position: relative; flex: 1 1 560px; min-width: 0; min-height: 520px">
+<img src="/_blob/90623d511b39362fa1347ff2c24eca6f" alt="" style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%">
+<video class="hr-video" src="/_blob/640fbeb689ad301d6f6dacac17d292fa" poster="/_blob/90623d511b39362fa1347ff2c24eca6f" autoPlay="{{yes}}" muted="{{yes}}" loop="{{yes}}" playsInline="{{yes}}" ref="{{vidRef}}" aria-label="A woman with wavy hair in a green corduroy jacket smiles gently in a wallpapered room with a coral lamp." style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%"></video>
+<div aria-hidden="true" class="hb-b-fade" style="position: absolute; inset: 0; background: linear-gradient(90deg, #ffffff 0%, rgba(255,255,255,0.6) 10%, rgba(255,255,255,0) 26%); pointer-events: none"></div>
+<div class="ht s-l ht-still" style="--y: 14%; --my: 68%; --d: 0s"><p class="ht-text"><span aria-hidden="true" class="hb-mark"></span>I cannot stop overthinking</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="ht s-r ht-still" style="--y: 10%; --my: 68%; --d: 2s"><p class="ht-text"><span aria-hidden="true" class="hb-mark"></span>I do not feel good enough</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="ht s-l" style="--y: 42%; --my: 81%; --d: 4s"><p class="ht-text"><span aria-hidden="true" class="hb-mark"></span>I feel distant from my partner</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="ht s-r" style="--y: 38%; --my: 81%; --d: 6s"><p class="ht-text"><span aria-hidden="true" class="hb-mark"></span>I cannot switch off after work</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="ht s-l" style="--y: 66%; --my: 68%; --d: 8s"><p class="ht-text"><span aria-hidden="true" class="hb-mark"></span>I struggle to sleep well</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+<div class="ht s-r" style="--y: 64%; --my: 68%; --d: 10s"><p class="ht-text"><span aria-hidden="true" class="hb-mark"></span>I have low libido</p><svg aria-hidden="true" class="hb-tail" viewBox="0 0 18 14"><path d="M0 0H18C14.5 3 13 8 15 14C9 11.5 4 6.5 0 0Z"></path></svg></div>
+</div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{isE}}" hint-placeholder-val="{{false}}">
+<section aria-label="Introduction" style="position: relative; overflow: hidden; background: #ffffff; color: var(--ink, #161021)">
+<div style="display: flex; flex-wrap: wrap; min-height: 520px">
+<div class="hb-b-text" style="position: relative; z-index: 1; flex: 1 1 520px; min-width: 0; box-sizing: border-box; padding: 56px 96px 56px max(24px, calc((100vw - 1120px) / 2)); display: flex; flex-direction: column; justify-content: center; gap: 28px">
+<x-import component-from-global-scope="LoveIQ.Headline" size="xl" as="h1">Start improving <x-import component-from-global-scope="LoveIQ.Accent" tone="gradient">your challenges.</x-import></x-import>
+<p style="margin: 0; max-width: 460px; font-family: var(--font-serif); font-size: 20px; line-height: 1.55; color: var(--ink-body, #3f3a4d); text-wrap: pretty">Discover potential root causes and work with <b style="font-weight: 600; color: var(--ink, #161021)">real coaches</b> paired with <b style="font-weight: 600; color: var(--ink, #161021)">technology &amp; AI</b> for more effective mental growth.</p>
+<div class="hb-ctas" style="display: flex; flex-wrap: wrap; gap: var(--space-16, 16px); align-items: center; ">
+<x-import component-from-global-scope="LoveIQ.Button" variant="gradient" arrow="{{yes}}" href="#challenges">Find your challenge</x-import>
+<x-import component-from-global-scope="LoveIQ.Button" variant="outline" href="#how">How it works</x-import>
+</div>
+</div>
+<div class="hb-b-photo" style="position: relative; flex: 1 1 560px; min-width: 0; min-height: 520px">
+<sc-if value="{{showRing}}" hint-placeholder-val="{{true}}"><div aria-hidden="true" class="hb-e-ring"></div></sc-if>
+<sc-if value="{{softFrame}}" hint-placeholder-val="{{false}}"><div aria-hidden="true" class="hb-e-glow"></div></sc-if>
+<div class="hb-e-frame">
+<img src="/_blob/aa1f3c166dae74d01158f28b4d39a284" alt="" style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%">
+<video class="hr-video" src="assets/hero-woman.mp4" poster="assets/hero-woman-poster.jpg" autoPlay="{{yes}}" muted="{{yes}}" loop="{{yes}}" playsInline="{{yes}}" ref="{{vidRef}}" aria-label="A woman with wavy hair in a green corduroy jacket looks thoughtful in a wallpapered room with a coral lamp." style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%"></video>
+</div>
+<div aria-hidden="true" class="hb-b-fade hb-e-fade" style="position: absolute; inset: 0; background: linear-gradient(90deg, #ffffff 0%, rgba(255,255,255,0.6) 10%, rgba(255,255,255,0) 26%); pointer-events: none"></div>
+<div class="hq-box">
+<div class="hq s-l t-dn m-tl hq-still" style="--y: 10%; --my: 70%; --d: 0s"><p class="hq-text">I can't stop overthinking</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-r t-dn m-tr" style="--y: -12%; --my: 70%; --d: 2s"><p class="hq-text">I don't feel good enough</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-l t-mid m-bl" style="--y: 42%; --my: 84%; --d: 4s"><p class="hq-text">Distant from my partner</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-l t-mid m-rm hq-still" style="--y: 70%; --my: 84%; --d: 6s"><p class="hq-text">Can't switch off after work</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-c t-up m-br" style="--y: 92%; --my: 70%; --d: 8s"><p class="hq-text">I can't sleep well</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-c t-dn m-rm" style="--y: -12%; --my: 70%; --d: 10s"><p class="hq-text">I have low libido</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+</div>
+</div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{isF}}" hint-placeholder-val="{{false}}">
+<section aria-label="Introduction" style="position: relative; overflow: hidden; background: #ffffff; color: var(--ink, #161021)">
+<div style="display: flex; flex-wrap: wrap; min-height: 520px">
+<div class="hb-b-text" style="position: relative; z-index: 1; flex: 1 1 520px; min-width: 0; box-sizing: border-box; padding: 56px 56px 56px max(24px, calc((100vw - 1120px) / 2)); display: flex; flex-direction: column; justify-content: center; gap: 28px">
+<p class="hf-eyebrow"><span aria-hidden="true" class="hb-mark"></span>Real coaches, paired with AI</p>
+<x-import component-from-global-scope="LoveIQ.Headline" size="xl" as="h1">Start improving <x-import component-from-global-scope="LoveIQ.Accent" tone="gradient">your challenges.</x-import></x-import>
+<p style="margin: 0; max-width: 460px; font-family: var(--font-serif); font-size: 20px; line-height: 1.55; color: var(--ink-body, #3f3a4d); text-wrap: pretty">Discover potential root causes and work with <b style="font-weight: 600; color: var(--ink, #161021)">real coaches</b> paired with <b style="font-weight: 600; color: var(--ink, #161021)">technology &amp; AI</b> for more effective mental growth.</p>
+<div class="hb-ctas" style="display: flex; flex-wrap: wrap; gap: var(--space-16, 16px); align-items: center; ">
+<x-import component-from-global-scope="LoveIQ.Button" variant="gradient" arrow="{{yes}}" href="#challenges">Find your challenge</x-import>
+<x-import component-from-global-scope="LoveIQ.Button" variant="outline" href="#how">How it works</x-import>
+</div>
+</div>
+<div class="hb-b-photo" style="position: relative; flex: 1 1 560px; min-width: 0; min-height: 520px">
+<div aria-hidden="true" class="hf-glow"></div>
+<div aria-hidden="true" class="hf-arc"></div>
+<div class="hf-frame">
+<img src="/_blob/aa1f3c166dae74d01158f28b4d39a284" alt="" style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 18%">
+<video class="hr-video" src="/_blob/6aa7c1c2668c9e3d571a58c1a9012fa1" poster="/_blob/aa1f3c166dae74d01158f28b4d39a284" autoPlay="{{yes}}" muted="{{yes}}" loop="{{yes}}" playsInline="{{yes}}" ref="{{vidRef}}" aria-label="A woman with wavy hair in a green corduroy jacket looks thoughtful in a wallpapered room with a coral lamp." style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 18%"></video>
+</div>
+<div class="hf-chip hb-m-hide"><span aria-hidden="true" class="ap-pulse" style="flex: none; width: 7px; height: 7px; border-radius: 9999px; background: var(--brand-orange, #fe6839)"></span>Free, anonymous test</div>
+<div aria-hidden="true" class="hb-b-fade hb-e-fade" style="position: absolute; inset: 0; background: linear-gradient(90deg, #ffffff 0%, rgba(255,255,255,0.6) 10%, rgba(255,255,255,0) 26%); pointer-events: none"></div>
+<div class="hq s-l t-dn m-tl hq-still" style="--y: 8%; --my: 70%; --d: 0s"><p class="hq-text">I cannot stop overthinking</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-r t-dn m-tr" style="--y: 8%; --my: 70%; --d: 2s"><p class="hq-text">I do not feel good enough</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-l t-mid m-bl" style="--y: 40%; --my: 84%; --d: 4s"><p class="hq-text">I feel distant from my partner</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-r t-mid m-rm hq-still" style="--y: 38%; --my: 84%; --d: 6s"><p class="hq-text">I cannot switch off after work</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-c t-up m-br" style="--y: 78%; --my: 70%; --d: 8s"><p class="hq-text">I struggle to sleep well</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-r t-up m-rm" style="--y: 66%; --my: 70%; --d: 10s"><p class="hq-text">I have low libido</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+</div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{isG}}" hint-placeholder-val="{{false}}">
+<section aria-label="Introduction" style="position: relative; overflow: hidden; background: #ffffff; color: var(--ink, #161021)">
+<div style="display: flex; flex-wrap: wrap; min-height: 520px">
+<div class="hb-b-text" style="position: relative; z-index: 1; flex: 1 1 520px; min-width: 0; box-sizing: border-box; padding: 56px 56px 56px max(24px, calc((100vw - 1120px) / 2)); display: flex; flex-direction: column; justify-content: center; gap: 28px">
+<x-import component-from-global-scope="LoveIQ.Headline" size="xl" as="h1">Start improving <x-import component-from-global-scope="LoveIQ.Accent" tone="gradient">your challenges.</x-import></x-import>
+<p style="margin: 0; max-width: 460px; font-family: var(--font-serif); font-size: 20px; line-height: 1.55; color: var(--ink-body, #3f3a4d); text-wrap: pretty">Discover potential root causes and work with <b style="font-weight: 600; color: var(--ink, #161021)">real coaches</b> paired with <b style="font-weight: 600; color: var(--ink, #161021)">technology &amp; AI</b> for more effective mental growth.</p>
+<div class="hb-ctas" style="display: flex; flex-wrap: wrap; gap: var(--space-16, 16px); align-items: center; ">
+<x-import component-from-global-scope="LoveIQ.Button" variant="gradient" arrow="{{yes}}" href="#challenges">Find your challenge</x-import>
+<x-import component-from-global-scope="LoveIQ.Button" variant="outline" href="#how">How it works</x-import>
+</div>
+</div>
+<div class="hb-b-photo" style="position: relative; flex: 1 1 560px; min-width: 0; min-height: 520px">
+<div aria-hidden="true" class="hg-dots"></div>
+<div aria-hidden="true" class="hg-ring"></div>
+<div class="hg-frame">
+<img src="/_blob/aa1f3c166dae74d01158f28b4d39a284" alt="" style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; transform: scale(1.08)">
+<video class="hr-video" src="/_blob/6aa7c1c2668c9e3d571a58c1a9012fa1" poster="/_blob/aa1f3c166dae74d01158f28b4d39a284" autoPlay="{{yes}}" muted="{{yes}}" loop="{{yes}}" playsInline="{{yes}}" ref="{{vidRef}}" aria-label="A woman with wavy hair in a green corduroy jacket looks thoughtful in a wallpapered room with a coral lamp." style="position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; transform: scale(1.08)"></video>
+</div>
+<div aria-hidden="true" class="hb-b-fade hb-e-fade" style="position: absolute; inset: 0; background: linear-gradient(90deg, #ffffff 0%, rgba(255,255,255,0.6) 10%, rgba(255,255,255,0) 26%); pointer-events: none"></div>
+<div class="hq s-l t-dn m-tl hq-still" style="--y: 8%; --my: 70%; --d: 0s"><p class="hq-text">I cannot stop overthinking</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-r t-dn m-tr" style="--y: 8%; --my: 70%; --d: 2s"><p class="hq-text">I do not feel good enough</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-l t-mid m-bl" style="--y: 40%; --my: 84%; --d: 4s"><p class="hq-text">I feel distant from my partner</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-r t-mid m-rm hq-still" style="--y: 38%; --my: 84%; --d: 6s"><p class="hq-text">I cannot switch off after work</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-c t-up m-br" style="--y: 78%; --my: 70%; --d: 8s"><p class="hq-text">I struggle to sleep well</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+<div class="hq s-r t-up m-rm" style="--y: 66%; --my: 70%; --d: 10s"><p class="hq-text">I have low libido</p><span aria-hidden="true" class="hq-dot k1"></span><span aria-hidden="true" class="hq-dot k2"></span><span aria-hidden="true" class="hq-dot k3"></span></div>
+</div>
+</div>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["a","b","c","d","e","f","g"],"default":"a"},"softFrame":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+const v = this.props.variant ?? 'a';
+return { isA: v === 'a', isB: v === 'b', isC: v === 'c', isD: v === 'd', isE: v === 'e', softFrame: !!this.props.softFrame, showRing: !this.props.softFrame, isF: v === 'f', isG: v === 'g', yes: true, vidRef: (el) => { if (el) { el.muted = true; const p = el.play && el.play(); if (p && p.catch) p.catch(() => {}); } } };
+}
+}
+</script>
+</body>
+</html>

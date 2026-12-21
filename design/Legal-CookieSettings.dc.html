@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cookie settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/loveiq/tokens.css">
+<link rel="stylesheet" href="ds/loveiq/components/bundle.css">
+<script src="ds/loveiq/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.lg a{color:var(--violet,#795fc8)}
+.lg-tbc{background:#fff4c2;color:#5a4400;border-radius:4px;padding:0 4px;font-size:.92em}
+.lg-body p,.lg-body li{font-size:17px;line-height:1.65;color:var(--ink-body,#3f3a4d)}
+.lg-body ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.lg-foot a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--ink-subtle,#5f6675);text-decoration:none}
+.lg-foot a:hover,.lg-foot a[aria-current]{color:var(--violet,#795fc8)}
+.lg-foot a[aria-current]{font-weight:700}
+@media (max-width:720px){.lg-main{padding:40px 20px 56px!important}.lg-h1{font-size:36px!important}.lg-body p,.lg-body li{font-size:16px}.lg-head{padding:0 20px!important}.lg-footin{padding:24px 20px!important}}
+.lg-switch{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:2px 0 0;border-radius:9999px;background:#d9d4e3;position:relative;cursor:pointer;transition:background .2s}.lg-switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:9999px;background:#fff;box-shadow:0 1px 3px rgba(22,16,33,.25);transition:transform .2s}.lg-switch:checked{background:var(--violet,#795fc8)}.lg-switch:checked::after{transform:translateX(20px)}.lg-switch:disabled{opacity:.6;cursor:default}.lg-switch:focus-visible{outline:2px solid var(--focus-ring,#795fc8);outline-offset:2px}
+</style>
+</helmet>
+<div class="lg" style="font-family: var(--font-sans); color: var(--ink, #161021); background: var(--surface, #ffffff); min-height: 100%">
+<header class="lg-head" style="height: 72px; padding: 0 var(--space-40, 40px); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line, #e9e6ee)">
+<a href="#url-home" aria-label="Applied Psychometrics home" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none"><x-import component-from-global-scope="LoveIQ.Logo" size="{{logoSize}}"></x-import></a>
+<a href="#url-home" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; text-decoration: none">Back to home</a>
+</header>
+<main class="lg-main" style="max-width: 760px; margin: 0 auto; padding: 72px var(--space-24, 24px) 96px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h1 class="lg-h1" style="margin: 0; font-family: var(--font-serif); font-weight: 500; font-size: 52px; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink, #161021)">Cookie settings</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: var(--ink-body, #3f3a4d)">Choose which cookies we may use. You can change this any time. Details are in our <a href="#url-cookie-policy">cookie policy</a>.</p>
+</div>
+<form style="display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 24px; background: var(--surface-soft, #f5f6f8)">
+<label style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 20px 24px; border-radius: 16px; background: var(--surface, #ffffff); border: 1px solid var(--line, #e9e6ee); cursor: default">
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; font-weight: 700; color: var(--ink, #161021)">Necessary</span><span style="font-size: 15px; line-height: 1.55; color: var(--ink-body, #3f3a4d)">Login, security, checkout and remembering your cookie choice. Always on.</span></span>
+<input class="lg-switch" type="checkbox" checked disabled aria-label="Necessary cookies">
+</label>
+<label style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 20px 24px; border-radius: 16px; background: var(--surface, #ffffff); border: 1px solid var(--line, #e9e6ee); cursor: pointer">
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; font-weight: 700; color: var(--ink, #161021)">Analytics</span><span style="font-size: 15px; line-height: 1.55; color: var(--ink-body, #3f3a4d)">Helps us understand how the site is used, so we can improve it (Google Analytics, Microsoft Clarity, PostHog).</span></span>
+<input class="lg-switch" type="checkbox" aria-label="Analytics cookies">
+</label>
+<label style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 20px 24px; border-radius: 16px; background: var(--surface, #ffffff); border: 1px solid var(--line, #e9e6ee); cursor: pointer">
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; font-weight: 700; color: var(--ink, #161021)">Advertising</span><span style="font-size: 15px; line-height: 1.55; color: var(--ink-body, #3f3a4d)">Measures whether our ads work (Google Ads).</span></span>
+<input class="lg-switch" type="checkbox" aria-label="Advertising cookies">
+</label>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 12px 4px">
+<x-import component-from-global-scope="LoveIQ.Button" variant="dark">Save my choice</x-import>
+<x-import component-from-global-scope="LoveIQ.Button" variant="outline">Accept all</x-import>
+<x-import component-from-global-scope="LoveIQ.Button" variant="outline">Reject optional</x-import>
+</div>
+</form>
+<p class="caption" style="margin: 0; color: var(--ink-muted, #6b6678)">We store your choice for 12 months, without your IP address.</p>
+</main>
+<footer style="background: var(--surface-soft, #f5f6f8); border-top: 1px solid var(--line, #e9e6ee)">
+<div class="lg-footin" style="max-width: 1120px; margin: 0 auto; padding: 28px var(--space-24, 24px); box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+<nav aria-label="Legal" class="lg-foot" style="display: flex; flex-wrap: wrap; gap: 0 20px"><a href="#url-privacy-policy">Privacy policy</a><a href="#url-cookie-policy">Cookie policy</a><a href="#url-imprint">Imprint</a><a href="#url-terms-and-conditions">Terms &amp; conditions</a><a href="#url-terms-of-use">Terms of use</a><a href="#url-subscription-terms">Digital content &amp; subscription terms</a><a href="#url-medical-disclaimer">Medical &amp; psychological disclaimer</a><a href="#url-cookie-settings" aria-current="page">Cookie settings</a></nav>
+<p class="caption" style="margin: 0; color: var(--ink-muted, #6b6678)">© 2026 Applied Psychometrics UG · Hasenheide 62, 10967 Berlin</p>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() { return { logoSize: 32 }; }
+}
+</script>
+</body>
+</html>
