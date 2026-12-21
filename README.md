@@ -26,9 +26,15 @@ and run the check below.
 
 ### Deliberate differences from the canvas
 
-- Links without a clear destination are left out, per Marcus (18 Dec 2026): "Sign up", the
-  manifesto's button and the phone's "See all". So is the Features section and its menu item: the
-  boards import a `FeaturesV2` board that no longer exists on the canvas.
+- Links without a clear destination are left out, per Marcus (18 Dec 2026): "Sign up" and the
+  phone's "See all". So is the Features section and its menu item: the boards import a
+  `FeaturesV2` board that no longer exists on the canvas.
+- "Read the manifesto" and the menu's "Manifesto" open `/manifesto` instead of scrolling to the
+  section (sync of 21 Dec 2026). That page is Marcus Börner and Mark Oldenburg's paper "Mitigating
+  scarcity in mental healing" in the legal pages' layout, word for word apart from what was written
+  for the team: its open questions before publishing and its notes on which references had been
+  checked are left out, "What we should not say" reads "What we do not claim", and the references
+  form one alphabetical list. Its tables scroll sideways on phones.
 - "Get notified" and "Get in touch" open an email to hello@loveiq.org with the subject filled in.
   The site has no form backend, and its Content-Security-Policy allows no form posts.
 - The hero shows a still image instead of the video: the Content-Security-Policy has no
@@ -64,10 +70,10 @@ and run the check below.
 
 ## Editing
 
-- The pages are `public/index.html`, the seven legal pages (`privacy.html`,
+- The pages are `public/index.html`, `manifesto.html`, the seven legal pages (`privacy.html`,
   `cookie-settings.html`, `imprint.html`, `terms.html`, `terms-of-use.html`,
-  `subscription-terms.html`, `disclaimer.html`) and `404.html`. The legal pages and the 404 page
-  share one header and footer, repeated in each.
+  `subscription-terms.html`, `disclaimer.html`) and `404.html`. The manifesto, the legal pages and
+  the 404 page share one header and footer, repeated in each.
 - `public/home.js` opens and closes the phone menu.
 - All styles are in `public/site.css`: the canvas's tokens and design-system components first,
   then the sections at 1440px, then the narrower layouts (900px and 720px) and the cookie

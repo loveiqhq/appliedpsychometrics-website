@@ -39,7 +39,7 @@ const check = (ok, msg) => {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${msg}`);
   if (!ok) failures.push(msg);
 };
-const PAGES = ['/', '/imprint', '/privacy', '/cookie-settings', '/terms', '/terms-of-use', '/subscription-terms', '/disclaimer'];
+const PAGES = ['/', '/manifesto', '/imprint', '/privacy', '/cookie-settings', '/terms', '/terms-of-use', '/subscription-terms', '/disclaimer'];
 // CookieYes draws its banner only on the registered domain, and a banner over the page would hide
 // what sections 2-4 look at, so they get an empty stand-in. Section 5 uses the real banner.
 const noBanner = (target) => target.route('https://cdn-cookieyes.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));

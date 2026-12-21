@@ -218,6 +218,7 @@ a:not(.liq-btn):hover{color:var(--violet-pill)}
 .manifesto-card p{margin:0;max-width:760px;font-family:var(--font-serif);font-size:clamp(19px,2.2vw,24px);line-height:1.5;color:var(--ink-body);text-wrap:balance}
 .manifesto-glow-a,.manifesto-glow-b{position:absolute;width:520px;height:520px;border-radius:9999px;pointer-events:none}
 .manifesto-glow-a{bottom:-200px;left:-120px;background:radial-gradient(circle,rgba(149,142,246,0.36) 0%,rgba(149,142,246,0) 68%)}
+.manifesto-cta{padding-top:8px}
 .manifesto-glow-b{top:-220px;right:-140px;background:radial-gradient(circle,rgba(254,104,57,0.18) 0%,rgba(254,104,57,0) 68%)}
 .ap-glow{animation:ap-drift 16s var(--ease-float) infinite alternate;will-change:transform}
 .ap-glow-b{animation-duration:21s;animation-direction:alternate-reverse}
@@ -265,6 +266,23 @@ body:has(>.doc){display:flex;flex-direction:column;min-height:100vh}
    and a long cookie name (PostHog's, in the privacy policy) must wrap on a phone instead of widening the page */
 .doc-body :is(p,li){font-variant-ligatures:no-common-ligatures;overflow-wrap:anywhere}
 .doc-body code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+/* the manifesto: a long paper in the same layout, with subheadings, numbered lists, tables and contents */
+.doc-body h3{margin:12px 0 0;font-family:var(--font-serif);font-weight:500;font-size:21px;line-height:1.3;color:var(--ink)}
+.doc-body h4{margin:8px 0 0;font-size:17px;line-height:1.5;font-weight:700;color:var(--ink)}
+.doc-body ol{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:8px}
+.doc-toc{display:flex;flex-direction:column;gap:12px}
+.doc-toc ul{padding-left:0;list-style:none;gap:4px}
+.doc-formula{text-align:center}
+.doc-body .doc-refs li{font-size:15px}
+/* a link label such as "vdek (2023)" moves to the next line whole: split over two, it is one tall tap target over
+   its neighbours (white-space:nowrap does the same, but WebKit then lets the link run past the line) */
+.doc-refs a{display:inline-block}
+/* a table keeps its columns and scrolls sideways on a phone; its frame takes keyboard focus so it can be scrolled */
+.doc-table{overflow-x:auto;border:1px solid var(--line);border-radius:12px;font-variant-ligatures:no-common-ligatures}
+.doc-table table{width:100%;border-collapse:collapse}
+.doc-table :is(th,td){padding:10px 14px;text-align:left;vertical-align:top;font-size:15px;line-height:1.5;color:var(--ink-body);border-top:1px solid var(--line)}
+.doc-table thead :is(th,td){border-top:0;background:var(--surface-soft)}
+.doc-table th{font-weight:700;color:var(--ink)}
 /* a button that reads as a link inside a sentence (the privacy page reopens the cookie choice with one) */
 .link{font:inherit;color:var(--violet);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .link:hover{color:var(--violet-pill)}
@@ -380,6 +398,9 @@ body:has(>.doc){display:flex;flex-direction:column;min-height:100vh}
   .manifesto-card p{font-size:17px;line-height:1.55}
   .manifesto-glow-a{bottom:-160px;left:-100px;width:360px;height:360px}
   .manifesto-glow-b{display:none}
+  /* the phone board draws this button as an outline */
+  .manifesto-cta{padding-top:0}
+  .manifesto-cta .liq-btn{background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--gradient-cta) border-box;color:var(--violet-pill);border:2px solid transparent;box-shadow:none}
 
   .pros-in{padding:24px 20px 48px}
   .pros-card{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:14px;padding:28px 24px;border-radius:24px;box-shadow:none}
@@ -408,6 +429,8 @@ body:has(>.doc){display:flex;flex-direction:column;min-height:100vh}
   .doc{padding:40px 20px 56px}
   .doc h1{font-size:36px}
   .doc-body p,.doc-body li{font-size:16px}
+  .doc-table .cols-3{min-width:540px}
+  .doc-table .cols-4{min-width:640px}
   .doc-foot-in{padding:24px 20px}
 }
 @keyframes hq-bub-m{0%{opacity:0;transform:translateY(6px) scale(.96)}3%{opacity:1;transform:none}19%{opacity:1;transform:translateY(-4px)}23%{opacity:0;transform:translateY(-10px)}100%{opacity:0;transform:translateY(-10px)}}
