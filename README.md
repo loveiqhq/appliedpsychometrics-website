@@ -37,8 +37,12 @@ and run the check below.
   form one alphabetical list. Its tables scroll sideways on phones.
 - "Get notified" and "Get in touch" open an email to hello@loveiq.org with the subject filled in.
   The site has no form backend, and its Content-Security-Policy allows no form posts.
-- The hero shows a still image instead of the video: the Content-Security-Policy has no
-  `media-src`, so a video would be blocked.
+- The hero video (`public/video/hero-woman.mp4`) is the canvas's 780 KB copy of the clip, the
+  one its Hero board's variants f and g play (720×1280, 10 seconds, no sound), not the board's
+  6.7 MB `assets/hero-woman.mp4`: Claude's tools can't export a file over 4 MB. It loads after the
+  page and fades in over the still once it plays. With reduced motion, Save-Data or a browser
+  without H.264 it is never fetched and the still stays, as it does without JavaScript. The
+  Content-Security-Policy allows it with `media-src 'self'`, live on CloudFront since 23 Dec 2026.
 - "Coming soon" is in sentence case, like every eyebrow (Mark, 14 Dec 2026).
 - Each element has one entrance (the boards stack a fade-up and a fly-in), and entrances start
   when they scroll into view, through the reveal script that was already in the page. The offer
