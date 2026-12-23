@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { AxeBuilder } from '@axe-core/playwright';
 import * as pw from 'playwright';
 import { revealAll } from './layout.mjs';
-import { serve } from './serve.mjs';
+import { relay, serve } from './serve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -272,7 +272,7 @@ for (const name of browsers) {
       Object.defineProperty(navigator, 'webdriver', { get: () => false });
       if (navigator.userAgentData) Object.defineProperty(navigator, 'userAgentData', { get: () => ({ brands: [{ brand: 'Google Chrome', version: '149' }], mobile: false, platform: 'macOS' }) });
     });
-    if (base !== SITE) await ctx.route(`${SITE}/**`, async (route) => route.fulfill({ response: await route.fetch({ url: route.request().url().replace(SITE, base) }) }));
+    if (base !== SITE) await relay(ctx, SITE, base);
     await noCookieYesLog(ctx);
     const tracked = [];
     await ctx.route(TRACKERS, (route) => {

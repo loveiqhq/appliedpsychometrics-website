@@ -64,6 +64,18 @@ export function serve(port = 4817) {
   return new Promise((resolve) => server.listen(port, () => resolve(server)));
 }
 
+// Answers a browser context's requests for `site` from the local copy at `local`. A request still
+// in flight when its page closes (the hero video streams in ranges) has nobody left to answer, so
+// it is dropped; any other error still fails the run.
+export const relay = (ctx, site, local) =>
+  ctx.route(`${site}/**`, async (route) => {
+    try {
+      await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(site, local) }) });
+    } catch (e) {
+      if (!/closed|disposed/i.test(e.message)) throw e;
+    }
+  });
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.argv[2]) || 4817;
   await serve(port);

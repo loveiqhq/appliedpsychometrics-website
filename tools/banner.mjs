@@ -11,7 +11,7 @@
 // CookieYes draws its banner only on the domain it is registered for, so a local run serves
 // ../public under https://appliedpsychometrics.org, as check.mjs does. OUT=<dir> saves screenshots.
 import * as pw from 'playwright';
-import { serve } from './serve.mjs';
+import { relay, serve } from './serve.mjs';
 
 const SITE = 'https://appliedpsychometrics.org';
 const live = process.argv[2]?.replace(/\/$/, '');
@@ -81,7 +81,7 @@ async function worker() {
     const browser = await browsers[type];
     const { name, defaultBrowserType, ...options } = d;
     const ctx = await browser.newContext(options);
-    if (local) await ctx.route(`${SITE}/**`, async (route) => route.fulfill({ response: await route.fetch({ url: route.request().url().replace(SITE, local) }) }));
+    if (local) await relay(ctx, SITE, local);
     // CookieYes counts each banner load as a pageview (5,000 a month on our plan) and keeps each
     // choice as a consent record; answered here so the sweep uses neither.
     await ctx.route('https://log.cookieyes.com/**', (r) => r.fulfill({ status: 204 }));
