@@ -163,6 +163,18 @@ for (const name of browsers) {
     }), line);
     check(s.js && s.bubble === 'running', `${name} motion: the hero's thought bubbles run on load`);
     check(s.chart === 'paused' && s.section === '0', `${name} motion: lower sections wait until they are scrolled to (${JSON.stringify(s)})`);
+    // The hero video fades in over the still once playing. A browser build without H.264 never fetches it.
+    let vid;
+    for (let t = 0; t < 40; t++) {
+      vid = await page.evaluate(() => {
+        const v = document.querySelector('.hero-video');
+        return { h264: !!v.canPlayType('video/mp4; codecs="avc1.64001F"'), src: !!v.currentSrc, on: v.classList.contains('on'), t: v.currentTime };
+      });
+      if (!vid.h264 || (vid.on && vid.t > 0)) break;
+      await page.waitForTimeout(250);
+    }
+    check(vid.h264 ? vid.on && vid.t > 0 : !vid.src,
+      `${name} motion: ${vid.h264 ? 'the hero video plays over the still' : 'without H.264 the hero video is never fetched'} (${JSON.stringify(vid)})`);
     await page.locator('.chart-d').scrollIntoViewIfNeeded();
     // Polled: the lines take 3.5s to draw, longer on a busy CI machine.
     let offset = 1;
@@ -218,9 +230,10 @@ for (const name of browsers) {
       cards: getComputedStyle(document.querySelector('.chart-d .ap-bub')).opacity,
       bubble: getComputedStyle(document.querySelector('.hq-still .hq-text')).opacity,
       section: getComputedStyle(document.querySelector('.pros-card')).opacity,
+      video: document.querySelector('.hero-video').currentSrc,
     }));
-    check(r.running === 0 && ['0', '0px'].includes(r.line) && r.cards === '1' && r.bubble === '1' && r.section === '1',
-      `${name} reduced motion: nothing moves and every final state shows (${JSON.stringify(r)})`);
+    check(r.running === 0 && ['0', '0px'].includes(r.line) && r.cards === '1' && r.bubble === '1' && r.section === '1' && r.video === '',
+      `${name} reduced motion: nothing moves, the hero video isn't fetched and every final state shows (${JSON.stringify(r)})`);
     await ctx.close();
   }
   {

@@ -17,3 +17,18 @@
     }
   });
 }
+
+// The hero's video (the canvas's Hero board, variant e) loads once the page has, and fades in over
+// the still when it plays. It is never fetched with reduced motion, Save-Data or a browser without
+// H.264: the still stays, as it does without JavaScript.
+{
+  const video = document.querySelector('.hero-video');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
+  if (video && !calm && video.canPlayType('video/mp4; codecs="avc1.64001F"')) {
+    video.addEventListener('playing', () => video.classList.add('on'), { once: true });
+    addEventListener('load', () => {
+      video.autoplay = true;
+      video.src = video.dataset.src;
+    }, { once: true });
+  }
+}
