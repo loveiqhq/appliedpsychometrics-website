@@ -1,9 +1,16 @@
 // The Libido test's landing page and its methodology page. Without this script they work too: they only
 // lose the campaign's tags, the button's second label, the motion and the mark on the list at the side.
 {
+  // The visit's campaign tags go along to the test. A visit without a source names the site that sent it:
+  // coming from here, the test would only see this one.
+  let tags = location.search;
+  const from = new URL(document.referrer || location.href).hostname.replace(/^www\./, '');
+  if (from !== location.hostname && !/[?&](utm_source|gclid|gbraid|wbraid)=/.test(tags)) {
+    tags += `${tags ? '&' : '?'}utm_source=${encodeURIComponent(from)}&utm_medium=referral`;
+  }
   const start = document.querySelectorAll('a[href="/libido-blueprint"]');
   for (const a of start) {
-    a.search = location.search; // the visit's campaign tags go along to the test
+    a.search = tags;
     a.addEventListener('click', () => {
       window.gtag?.('event', 'libido_test_click', { place: a.dataset.phCaptureAttributePlace });
     });

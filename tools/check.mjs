@@ -12,8 +12,8 @@
 //    state, the page still animates without JavaScript, hover states apply, the phone menu opens
 // 4. accessibility: axe-core, WCAG 2.2 AA plus best practices
 // 5. the Libido test's pages: a pick on the landing page's sample question reaches no recorder, campaign
-//    tags go along to the test, everything shows without JavaScript, and the methodology page's list at
-//    the side marks the section being read
+//    tags (or the site that sent the visit) go along to the test, everything shows without JavaScript,
+//    and the methodology page's list at the side marks the section being read
 // 6. consent: the real cookie banner shows and passes axe, nothing loads before a choice, GA4,
 //    PostHog and Clarity send after "Accept all" and on the next page, Clarity sets no advertising
 //    cookies, withdrawing removes its cookies, and nothing loads after "Reject all"
@@ -294,6 +294,13 @@ for (const name of browsers) {
     }));
     check(!r.heard.length && r.picked === 4 && r.button === 'Continue free test', `${name} /libido-test: a pick on the sample question reaches no recorder (${JSON.stringify(r)})`);
     check(r.starts.length === 6 && r.starts.every((h) => h === '/libido-blueprint?utm_campaign=x'), `${name} /libido-test: the campaign's tags go along to the test`);
+    // A visit from another site: only one without a source of its own is named after it.
+    const sent = [];
+    for (const query of ['', '?gclid=1', '?utm_source=mail']) {
+      await page.goto(base + '/libido-test' + query, { waitUntil: 'load', referer: 'https://www.example.org/page?q=words' });
+      sent.push(await page.evaluate(() => document.querySelector('[data-ph-capture-attribute-place]').search));
+    }
+    check(sent.join(' ') === '?utm_source=example.org&utm_medium=referral ?gclid=1 ?utm_source=mail', `${name} /libido-test: a visit without a source names the site that sent it (${sent.join(' ')})`);
     await page.close();
   }
   {

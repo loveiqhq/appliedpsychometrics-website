@@ -143,7 +143,8 @@ site in LoveIQ's CookieYes account). Before that the site loads none of them and
   on.
 - The start buttons on the Libido test's pages send Google Analytics one named event,
   `libido_test_click`, with the button's `place`. PostHog records the same clicks by itself, with the
-  same `place`.
+  same `place`. The buttons' links also carry the visit's campaign tags to the test or, without a
+  source, the name of the site that sent it: AP-Analytics counts the test's visits by them.
 - PostHog talks to `eu.i.posthog.com` directly. LoveIQ sends it through its own domain, but here
   the site's trailing-slash redirect would bounce every capture request, which ends in a slash.
 - Their hosts are in the Content-Security-Policy (`vercel.json` and `sites-stack.ts`; Clarity: `*.clarity.ms`). That includes `www.google.com`,
