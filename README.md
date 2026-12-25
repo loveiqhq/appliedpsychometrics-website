@@ -92,6 +92,9 @@ some of its claims don't hold for the test. The differences:
 - The sample question is a warm-up. Its pick is neither stored nor sent, and `libido-test.js` keeps
   every event on it from Google Analytics, PostHog and Clarity.
 
+`robots.txt` keeps crawlers out of `/libido-blueprint/`, where a report's link is its reader's only
+key. Google and Bing may open those pages to read their `noindex`.
+
 `/libido-test/methodology` ("How the Libido Blueprint works") is built from the methodology board in
 the same file, again with every section in the board's place at 1440px. It is `noindex` and out of the
 sitemap like the landing page, which links to it from its questions. Its differences:

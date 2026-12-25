@@ -1,4 +1,11 @@
+# /libido-blueprint/ is LoveIQ's app on this domain. A report there belongs to one reader, and its
+# link is the only key. Google and Bing may open those pages, because each says noindex: a page
+# they may not fetch can still be listed from a link.
 User-agent: *
-Allow: /
+Disallow: /libido-blueprint/
+
+User-agent: Googlebot
+User-agent: Bingbot
+Disallow:
 
 Sitemap: https://appliedpsychometrics.org/sitemap.xml
