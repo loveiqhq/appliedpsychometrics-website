@@ -3,6 +3,8 @@
 // its documented events; its own script blocking only handles tags added after it has loaded,
 // which never includes a static page's tags. Withdrawing consent reloads the page without them.
 (function (w, d) {
+  // The live site only: looking at the staging copy must not count as a visit.
+  if (w.location.hostname !== 'appliedpsychometrics.org') return;
   var started = false;
 
   function start() {

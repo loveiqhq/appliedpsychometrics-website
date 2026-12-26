@@ -47,6 +47,7 @@ const noBanner = (target) => target.route('https://cdn-cookieyes.com/**', (r) =>
 // every choice as a consent record. Answered here, so checks use neither.
 const noCookieYesLog = (target) => target.route('https://log.cookieyes.com/**', (r) => r.fulfill({ status: 204 }));
 const SITE = 'https://appliedpsychometrics.org';
+const STAGING = 'https://staging.appliedpsychometrics.org';
 const TRACKERS = /googletagmanager\.com|google-analytics\.com|analytics\.google\.com|www\.google\.[a-z.]+\/g\/|posthog\.com|clarity\.ms|c\.bing\.com/;
 const SENDS = /\/g\/collect|posthog\.com\/(i\/v0\/e|e|batch|s)\//;
 // Clarity's uploads are answered instead: aborted, its beacons log errors in WebKit and Firefox.
@@ -354,6 +355,23 @@ for (const name of browsers) {
       check(overlap === 0, `${name} consent @${width}px: the cookie button stays clear of the sticky button (${overlap < 0 ? 'one of them is missing' : overlap + 'px² overlap'})`);
     }
     check(!errors.length, `${name} consent (${choice}): no console errors${errors.length ? ': ' + [...new Set(errors)].map((e) => e.slice(0, 160)).join('; ') : ''}`);
+    await ctx.close();
+  }
+  // The staging copy is not a visit: even after a yes there, nothing loads into the live accounts.
+  if (base !== SITE) {
+    const ctx = await browser.newContext();
+    await relay(ctx, STAGING, base);
+    await noBanner(ctx);
+    const tracked = [];
+    await ctx.route(TRACKERS, (route) => (tracked.push(route.request().url()), route.abort()));
+    const page = await ctx.newPage();
+    await page.goto(STAGING + '/', { waitUntil: 'load' });
+    await page.evaluate(() => {
+      window.getCkyConsent = () => ({ categories: { analytics: true } });
+      document.dispatchEvent(new Event('cookieyes_banner_load'));
+    });
+    await page.waitForTimeout(1000);
+    check(!tracked.length, `${name} consent: nothing loads on the staging copy, even after a yes (${tracked.length} requests)`);
     await ctx.close();
   }
   await browser.close();

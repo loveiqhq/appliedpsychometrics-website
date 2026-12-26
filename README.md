@@ -3,7 +3,9 @@
 The company website of Applied Psychometrics UG (haftungsbeschränkt). Plain static HTML and CSS
 with no build step, hosted on AWS since 6 December 2026 (S3 behind CloudFront, defined in loveiq's
 `infra/lib/sites-stack.ts`; Vercel before). Every push to `main` goes live through
-`.github/workflows/deploy.yml`; other branches get no preview.
+`.github/workflows/deploy.yml`. A push to `staging` goes to staging.appliedpsychometrics.org instead,
+a copy to look at first: search engines are asked to stay away from it, and nothing there counts in
+analytics. Other branches get no preview.
 
 ## Where the design comes from
 
@@ -140,9 +142,9 @@ screen, at least 24px and clear of its neighbours. On screens 375px wide and nar
 
 The consent checks use the real banner on the real domain; a local run serves `public/` under
 `https://appliedpsychometrics.org`. They check the banner with axe and at phone width, that
-nothing loads before a choice, and that GA4 and PostHog send after "Accept all" and on the next
-page. They also check that withdrawing consent stops both, and that nothing loads after "Reject
-all". Data requests are aborted, so a check never records a visit. PostHog ignores automated
+nothing loads before a choice or on the staging copy, and that GA4 and PostHog send after "Accept
+all" and on the next page. They also check that withdrawing consent stops both, and that nothing
+loads after "Reject all". Data requests are aborted, so a check never records a visit. PostHog ignores automated
 browsers, so the check tells the page it is not one. Both scripts answer `log.cookieyes.com`
 themselves, so a run uses none of the monthly banner loads and adds nothing to the consent log.
 
