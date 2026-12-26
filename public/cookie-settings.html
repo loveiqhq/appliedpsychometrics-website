@@ -2,9 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="preconnect" href="https://cdn-cookieyes.com">
+<script src="/consent.js" defer></script>
 <script src="/analytics.js" defer></script>
-<script id="cookieyes" src="https://cdn-cookieyes.com/client_data/1cc1bd294e7f8bd6461ed1529fcba94a/script.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
@@ -40,8 +39,12 @@
 <h1>Cookie settings</h1>
 <p class="doc-lead">Choose which cookies we may use. You can change this any time. Details are in our <a href="/privacy#cookies">privacy policy</a>.</p>
 </div>
-<div><button type="button" class="liq-btn liq-btn-dark liq-btn-md cky-banner-element">Open cookie settings</button></div>
-<p class="caption doc-updated">We store your choice for 12 months, without your IP address.</p>
+<div class="choices">
+<label><span id="about-necessary"><b>Necessary</b>Security, checkout and remembering your cookie choice. Always on.</span><input type="checkbox" role="switch" checked disabled aria-label="Necessary cookies" aria-describedby="about-necessary"></label>
+<label><span id="about-analytics"><b>Analytics</b>Helps us understand how this site, our test and its report are used, so we can improve them (Google Analytics, Microsoft Clarity, PostHog). Your answers to the questions are left out.</span><input type="checkbox" role="switch" name="analytics" autocomplete="off" aria-label="Analytics cookies" aria-describedby="about-analytics"></label>
+<div class="choices-acts"><button type="button" class="liq-btn liq-btn-dark liq-btn-md" data-consent="custom">Save my choice</button><button type="button" class="liq-btn liq-btn-outline liq-btn-md" data-consent="accept_all">Accept all</button><button type="button" class="liq-btn liq-btn-outline liq-btn-md" data-consent="reject_all">Reject optional</button><p role="status"><noscript>Without JavaScript, analytics stays off.</noscript></p></div>
+</div>
+<p class="caption doc-updated">Your browser keeps your choice for up to 12 months. Our own record of it has no IP address.</p>
 </main>
 <footer class="doc-foot">
 <div class="doc-foot-in">
