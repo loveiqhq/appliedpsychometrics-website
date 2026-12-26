@@ -11,7 +11,11 @@
 // 3. motion: one-shot animations wait until scrolled into view, reduced motion shows every final
 //    state, the page still animates without JavaScript, hover states apply, the phone menu opens
 // 4. accessibility: axe-core, WCAG 2.2 AA plus best practices
-// 5. consent: the real cookie banner shows and passes axe, nothing loads before a choice, GA4,
+// 5. the Libido test's pages: a pick on the landing page's sample question reaches no recorder, campaign
+//    tags (or the site that sent the visit) go along to the test, everything shows without JavaScript,
+//    and the methodology page's list at the side marks the section being read; a challenge page sends its
+//    own name along as the campaign, and the glossary's search finds a term by its words
+// 6. consent: the real cookie banner shows and passes axe, nothing loads before a choice, GA4,
 //    PostHog and Clarity send after "Accept all" and on the next page, Clarity sets no advertising
 //    cookies, withdrawing removes its cookies, and nothing loads after "Reject all"
 import crypto from 'node:crypto';
@@ -21,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { AxeBuilder } from '@axe-core/playwright';
 import * as pw from 'playwright';
 import { revealAll } from './layout.mjs';
+import { SAMPLES } from './library.mjs';
 import { relay, serve } from './serve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,9 +44,11 @@ const check = (ok, msg) => {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${msg}`);
   if (!ok) failures.push(msg);
 };
-const PAGES = ['/', '/manifesto', '/imprint', '/privacy', '/cookie-settings', '/terms', '/terms-of-use', '/subscription-terms', '/disclaimer'];
+// The Libido test itself, answered by loveiq's app on the same address, not by this repo.
+const APP = ['/libido-blueprint'];
+const PAGES = ['/', '/libido-test', '/libido-test/methodology', '/manifesto', '/imprint', '/privacy', '/cookie-settings', '/terms', '/terms-of-use', '/subscription-terms', '/disclaimer', ...SAMPLES];
 // CookieYes draws its banner only on the registered domain, and a banner over the page would hide
-// what sections 2-4 look at, so they get an empty stand-in. Section 5 uses the real banner.
+// what sections 2-4 look at, so they get an empty stand-in. Section 6 uses the real banner.
 const noBanner = (target) => target.route('https://cdn-cookieyes.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
 // The real banner reports every load to CookieYes as a pageview (5,000 a month on our plan) and
 // every choice as a consent record. Answered here, so checks use neither.
@@ -74,9 +81,10 @@ const WIDTHS = [320, 360, 375, 390, 412, 430, 600, 768, 820, 834, 900, 1024, 110
     .headers.flatMap((r) => r.headers)
     .find((h) => h.key === 'Content-Security-Policy').value;
   check(csp.includes(`script-src ${hash}`), `CSP allows the inline script (${hash})`);
-  for (const file of fs.readdirSync(path.join(ROOT, 'public')).filter((f) => f.endsWith('.html'))) {
+  for (const file of fs.readdirSync(path.join(ROOT, 'public'), { recursive: true }).filter((f) => f.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(ROOT, 'public', file), 'utf8');
     for (const [, ref] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
+      if (APP.includes(ref)) continue;
       const target = path.join(ROOT, 'public', ref === '/' ? 'index.html' : path.extname(ref) ? ref : `${ref}.html`);
       check(fs.existsSync(target), `${file}: ${ref} exists`);
     }
@@ -109,7 +117,7 @@ for (const name of browsers) {
       const out = [];
       const vw = document.documentElement.clientWidth;
       if (document.documentElement.scrollWidth > vw) out.push(`page is ${document.documentElement.scrollWidth}px wide`);
-      const shown = (el) => getComputedStyle(el).display !== 'none' && el.getClientRects().length;
+      const shown = (el) => el.checkVisibility() && el.getClientRects().length; // not a closed answer
       const clipped = (el) => {
         for (let p = el.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true;
         return false;
@@ -263,7 +271,85 @@ for (const name of browsers) {
     }
   }
 
-  // ---------- 5. consent ----------
+  // ---------- 5. the Libido test's pages ----------
+  {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await noBanner(page);
+    // What PostHog, Clarity and GA4 listen for on the document (read from their scripts, 25 Dec 2026):
+    // whatever arrives there from the question, they could send.
+    await page.addInitScript(() => {
+      window.heard = [];
+      const types =
+        'click auxclick dblclick contextmenu mousedown mouseup mousemove wheel pointerdown pointermove pointerup pointercancel touchstart touchmove touchend touchcancel drag focus blur keydown input change copy cut';
+      for (const type of types.split(' ')) document.addEventListener(type, (e) => e.target.closest?.('.dots, .q') && window.heard.push(type), true);
+    });
+    await page.goto(base + '/libido-test?utm_campaign=x', { waitUntil: 'load' });
+    const dot = page.locator('.dots input').nth(5);
+    await dot.click();
+    await page.mouse.wheel(0, 10);
+    await dot.dblclick();
+    await dot.press('ArrowLeft');
+    const r = await page.evaluate(() => ({
+      heard: [...new Set(window.heard)],
+      picked: [...document.querySelectorAll('.dots input')].findIndex((d) => d.checked),
+      button: document.querySelector('.try .cta').textContent.trim(),
+      starts: [...document.querySelectorAll('[data-ph-capture-attribute-place]')].map((a) => a.pathname + a.search),
+    }));
+    check(!r.heard.length && r.picked === 4 && r.button === 'Continue free test', `${name} /libido-test: a pick on the sample question reaches no recorder (${JSON.stringify(r)})`);
+    check(r.starts.length === 6 && r.starts.every((h) => h === '/libido-blueprint?utm_campaign=x'), `${name} /libido-test: the campaign's tags go along to the test`);
+    // A visit from another site: only one without a source of its own is named after it.
+    const sent = [];
+    for (const query of ['', '?gclid=1', '?utm_source=mail']) {
+      await page.goto(base + '/libido-test' + query, { waitUntil: 'load', referer: 'https://www.example.org/page?q=words' });
+      sent.push(await page.evaluate(() => document.querySelector('[data-ph-capture-attribute-place]').search));
+    }
+    check(sent.join(' ') === '?utm_source=example.org&utm_medium=referral ?gclid=1 ?utm_source=mail', `${name} /libido-test: a visit without a source names the site that sent it (${sent.join(' ')})`);
+    await page.close();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto(base + '/libido-test', { waitUntil: 'load' });
+    const hidden = await page.evaluate(() => [...document.querySelectorAll('main *')].filter((el) => el.checkVisibility() && getComputedStyle(el).opacity === '0').map((el) => el.className || el.tagName));
+    check(!hidden.length, `${name} /libido-test without JavaScript: everything shows${hidden.length ? ': ' + hidden.slice(0, 5).join(', ') : ''}`);
+    await ctx.close();
+  }
+  {
+    // tall enough that the last sections never reach the top of the window
+    const page = await browser.newPage({ viewport: { width: 1440, height: 2000 }, reducedMotion: 'reduce' });
+    await noBanner(page);
+    await page.goto(base + '/libido-test/methodology?utm_campaign=x', { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    const wrong = [];
+    for (const a of await page.locator('.toc a').all()) {
+      await a.click();
+      const marked = await page.waitForFunction((hash) => document.querySelector('.toc [aria-current]').hash === hash, await a.getAttribute('href'), { timeout: 3000 }).catch(() => null);
+      if (!marked) wrong.push(await a.innerText());
+    }
+    const starts = await page.evaluate(() => [...document.querySelectorAll('[data-ph-capture-attribute-place]')].map((a) => a.pathname + a.search));
+    check(!wrong.length, `${name} /libido-test/methodology: the list marks the section being read${wrong.length ? ', but not: ' + wrong.join(', ') : ''}`);
+    check(starts.length === 3 && starts.every((h) => h === '/libido-blueprint?utm_campaign=x'), `${name} /libido-test/methodology: the campaign's tags go along to the test`);
+    await page.close();
+  }
+
+  if (SAMPLES.length) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await noBanner(page);
+    await page.goto(base + SAMPLES[0], { waitUntil: 'load', referer: 'https://www.example.org/page?q=words' });
+    const starts = await page.evaluate(() => [...document.querySelectorAll('[data-ph-capture-attribute-place]')].map((a) => a.search));
+    const tags = `?utm_source=example.org&utm_medium=referral&utm_campaign=${SAMPLES[0].slice(1).replace('/', '.')}`;
+    check(starts.length === 5 && starts.every((s) => s === tags), `${name} ${SAMPLES[0]}: a visit without a source names the page too (${starts[0]})`);
+    const found = {};
+    for (const words of ['', 'desire', 'undefined']) {
+      await page.fill('.find input', words);
+      found[words] = await page.locator('.letters li').filter({ visible: true }).count();
+    }
+    const none = await page.locator('.letters p').innerText();
+    check(found[''] > found.desire && found.desire > 0 && found.undefined === 0 && none, `${name} ${SAMPLES[0]}: the glossary's search (${JSON.stringify(found)}, "${none}")`);
+    await page.close();
+  }
+
+  // ---------- 6. consent ----------
   // The real CookieYes banner, on the real domain: a local check serves ../public under it. GA4 and
   // PostHog data requests are aborted and Clarity's answered here, so a check never records a visit. PostHog ignores
   // automated browsers, so the page is told it is not one.

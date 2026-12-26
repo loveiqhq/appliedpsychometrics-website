@@ -75,13 +75,83 @@ and run the check below.
 - Links to loveiq.org carry `utm_source=appliedpsychometrics.org` so LoveIQ's funnel counts
   these visitors as coming from here rather than as "Direct".
 
+### The Libido test's pages
+
+`/libido-test` is built from the landing page board in Sanjin's Master File for the Libido Blueprint
+(24 Dec 2026). At 1440px every section has the board's position and size; the narrower layouts
+follow LoveIQ's live version of the same design. Its buttons open the test itself at
+`/libido-blueprint`, which LoveIQ's app will answer on this domain. Until then the page stays
+`noindex`, out of the sitemap and linked from nowhere. The board isn't copied to `design/`, because
+some of its claims don't hold for the test. The differences:
+
+- Those claims are reworded to what the test does: 74 to 80 questions, up to four reasons, no reason
+  named before the full report, what happens to the answers, "Partly" to "Is it anonymous?", seven
+  days' pause. The live counter ("75 people are taking the test right now") is left out.
+- The film card shows its still without a play button until there is a film for this company.
+- The report preview is a picture of the test's own report for an example person. It scrolls by
+  itself, as on the board, and a press holds it still.
+- The struck-out lines keep a grey that is dark enough to read (the board fades them to 2.9:1).
+- The header stays in view at every width and folds into the menu at 900px and narrower.
+- The sample question is a warm-up. Its pick is neither stored nor sent, and `libido-test.js` keeps
+  every event on it from Google Analytics, PostHog and Clarity.
+
+`robots.txt` keeps crawlers out of `/libido-blueprint/`, where a report's link is its reader's only
+key. Google and Bing may open those pages to read their `noindex`.
+
+`/libido-test/methodology` ("How the Libido Blueprint works") is built from the methodology board in
+the same file, again with every section in the board's place at 1440px. It is `noindex` and out of the
+sitemap like the landing page, which links to it from its questions. Its differences:
+
+- Seven sentences are reworded where the board said more than a study or the test does, for example
+  "34% of the sexually active women", which is what the cited paper counts.
+- The header is the landing page's. The board's search field, Challenges, Assessments and Log in
+  don't exist here, and the footer leaves out Science.
+- "At a glance" and "On this page" are in sentence case, and the smallest greys are dark enough to read.
+- The list at the side also marks the section being read. At 900px and narrower it stands above the
+  text, and on phones each table row becomes a block of its own.
+
+### The challenge pages and the glossary
+
+`/challenges/…`, `/glossary` and `/glossary/…` are written from Sanjin's Google Sheet, the Challenge
+Library, by `tools/library.mjs`. Download each tab as CSV (File > Download > Comma-separated values)
+into one folder, then:
+
+```bash
+cd tools
+node library.mjs <folder>
+```
+
+Each row with "Own page" becomes a challenge page, each term with a one-line definition a glossary
+page. The run stops at an ID the sheet doesn't have. A term page shows more once the Glossary tab has
+these columns: Category, Sensitivity, Meaning, Examples, Myths, Realities, Related term IDs, Tags.
+
+**The pages aren't in the repo yet.** Their texts are drafts under review and this repo is public, so
+`.gitignore` leaves them out. Once they are approved:
+
+1. Take the three lines out of `.gitignore` and run the script with the approved sheet.
+2. Take out `noindex` as for the methodology page, whose head they share, and add them to `sitemap.xml`.
+3. Link the homepage's challenge cards to them, and the menu's Glossary to `/glossary`.
+
+The design is the Master File's challenge and glossary term boards, matched at their two sizes, 1280px
+and 390px. The differences:
+
+- The header and footer are this site's.
+- The parts that don't exist yet are left out: the expert and the university, the three ways to get
+  support, the video, the community and the newsletter.
+- "Where these numbers come from" names the source of every number.
+- "View the full glossary" opens `/glossary`, a page the boards don't draw.
+
 ## Editing
 
 - The pages are `public/index.html`, `manifesto.html`, the seven legal pages (`privacy.html`,
   `cookie-settings.html`, `imprint.html`, `terms.html`, `terms-of-use.html`,
-  `subscription-terms.html`, `disclaimer.html`) and `404.html`. The manifesto, the legal pages and
-  the 404 page share one header and footer, repeated in each.
+  `subscription-terms.html`, `disclaimer.html`), `libido-test.html`, `libido-test/methodology.html`
+  and `404.html`. The manifesto, the legal pages and the 404 page share one header and footer,
+  repeated in each.
 - `public/home.js` opens and closes the phone menu.
+- The Libido test's two pages add their own `libido-test.css` and `libido-test.js` to the shared
+  files, and the methodology page `libido-test/methodology.css` on top. The challenge pages and the
+  glossary add `library.css` to those; change their HTML in `tools/library.mjs`.
 - All styles are in `public/site.css`: the canvas's tokens and design-system components first,
   then the sections at 1440px, then the narrower layouts (900px and 720px) and the cookie
   banner's overrides.
@@ -109,6 +179,10 @@ site in LoveIQ's CookieYes account). Before that the site loads none of them and
   (`type="text/plain"` with `data-cookieyes`) is not used: it only handles tags added after
   CookieYes has loaded, so on a static page consent given on an earlier visit never switched them
   on.
+- The start buttons on the Libido test's pages send Google Analytics one named event,
+  `libido_test_click`, with the button's `place`. PostHog records the same clicks by itself, with the
+  same `place`. The buttons' links also carry the visit's campaign tags to the test or, without a
+  source, the name of the site that sent it: AP-Analytics counts the test's visits by them.
 - PostHog talks to `eu.i.posthog.com` directly. LoveIQ sends it through its own domain, but here
   the site's trailing-slash redirect would bounce every capture request, which ends in a slash.
 - Their hosts are in the Content-Security-Policy (`vercel.json` and `sites-stack.ts`; Clarity: `*.clarity.ms`). That includes `www.google.com`,
@@ -133,8 +207,9 @@ node check.mjs https://appliedpsychometrics.org  # the live site
 
 It checks the layout at 20 widths from 320px to 2560px in Chromium, WebKit (Safari) and
 Firefox, the animations (including reduced motion and no JavaScript), accessibility with axe
-(WCAG 2.2 AA), the 404 page, and that every local link and asset exists. Those checks, and
-`devices.mjs`, replace the cookie banner with an empty script so that it does not cover the page.
+(WCAG 2.2 AA), the 404 page, the Libido test's sample question and list of sections, the glossary's
+search, and that every local link and asset exists. Those checks, and `devices.mjs`, replace the cookie banner with an empty
+script so that it does not cover the page.
 
 `node banner.mjs [url]` opens the real cookie banner and its preferences window on the same 211
 device profiles, after each has slid in. Every button is scrolled into view and must then be on
@@ -149,14 +224,17 @@ loads after "Reject all". Data requests are aborted, so a check never records a 
 browsers, so the check tells the page it is not one. Both scripts answer `log.cookieyes.com`
 themselves, so a run uses none of the monthly banner loads and adds nothing to the consent log.
 
-`node devices.mjs [url]` loads the homepage, the imprint, the privacy page, the cookie settings page
-and the 404 page on every phone, tablet and foldable profile
-Playwright has, in portrait and landscape, plus ten desktop sizes and a 280px folded phone
-(211 profiles, 1,055 page loads). Each runs in its own engine with touch and pixel density
+`node devices.mjs [url]` loads the homepage, the Libido test's two pages, the manifesto, the
+imprint, the privacy page, the cookie settings page and the 404 page on every phone, tablet and
+foldable profile Playwright has, in portrait and landscape, plus ten desktop sizes and a 280px folded
+phone (211 profiles, 1,688 page loads). Both scripts also open one challenge page, one term and the
+glossary, once those have been written. Each runs in its own engine with touch and pixel density
 emulated, and the run fails on horizontal scrolling, content escaping the screen, text wider
 than its box, overlapping text, or crowded tap targets under 24px.
 
-GitHub runs both on every push to `main` and on every pull request (`.github/workflows/check.yml`).
+`node --test` checks `library.mjs` with a made-up sheet.
+
+GitHub runs all of these on every push to `main` and on every pull request (`.github/workflows/check.yml`).
 Every morning it also checks the live site: https, the certificate, the www and http redirects
 and the full check in Chromium (`.github/workflows/live.yml`). A failure emails the workflow's owner.
 

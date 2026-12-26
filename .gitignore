@@ -2,3 +2,7 @@ tools/node_modules/
 .vercel
 .DS_Store
 .env*
+# Written by tools/library.mjs from drafts. Take these three lines out once the texts are reviewed.
+public/challenges/
+public/glossary/
+public/glossary.html

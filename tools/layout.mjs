@@ -5,7 +5,7 @@ export async function layoutIssues(page) {
     const out = [];
     const vw = document.documentElement.clientWidth;
     if (document.documentElement.scrollWidth > vw) out.push(`page is ${document.documentElement.scrollWidth}px wide on a ${vw}px screen`);
-    const shown = (el) => getComputedStyle(el).display !== 'none' && el.getClientRects().length;
+    const shown = (el) => el.checkVisibility() && el.getClientRects().length; // not a closed answer
     const clipped = (el) => {
       for (let p = el.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true;
       return false;
