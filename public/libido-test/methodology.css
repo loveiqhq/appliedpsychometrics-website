@@ -117,11 +117,11 @@
   .m-grid{padding-bottom:40px}
   .m-cta{margin-bottom:40px;padding:40px 20px;border-radius:24px}
   .m-cta h2{font-size:30px}
-  .method .foot-lt .sec-in{padding-bottom:88px;gap:8px} /* room for CookieYes's round button */
+  .method .foot-lt .sec-in{gap:8px}
 }
-/* a low window: the list scrolls by itself (4px at the side keep its focus ring whole) */
-@media (min-width:901px) and (max-height:760px){
-  .toc{box-sizing:border-box;max-height:calc(100vh - 104px);margin-left:-4px;padding-left:4px;overflow-y:auto}
+/* a low window, or one with the cookie banner up: the list scrolls by itself (4px at the side keep its focus ring whole) */
+@media (min-width:901px){
+  .toc{box-sizing:border-box;max-height:calc(100vh - 104px - var(--consent-h,0px));margin-left:-4px;padding-left:4px;overflow-y:auto}
 }
 /* a folded phone: the column's name stands above its value */
 @media (max-width:319px){

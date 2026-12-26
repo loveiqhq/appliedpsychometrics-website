@@ -286,9 +286,6 @@ body:has(>.doc){display:flex;flex-direction:column;min-height:100vh}
 .doc-table :is(th,td){padding:10px 14px;text-align:left;vertical-align:top;font-size:15px;line-height:1.5;color:var(--ink-body);border-top:1px solid var(--line)}
 .doc-table thead :is(th,td){border-top:0;background:var(--surface-soft)}
 .doc-table th{font-weight:700;color:var(--ink)}
-/* a button that reads as a link inside a sentence (the privacy page reopens the cookie choice with one) */
-.link{font:inherit;color:var(--violet);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
-.link:hover{color:var(--violet-pill)}
 .doc-action{align-self:flex-start}
 .doc-foot{background:var(--surface-soft);border-top:1px solid var(--line)}
 .doc-foot-in{max-width:1120px;margin:0 auto;padding:28px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
@@ -307,7 +304,7 @@ body:has(>.doc){display:flex;flex-direction:column;min-height:100vh}
   .top .liq-mark{width:30px;height:30px}
   .nav{display:none}
   .js .menu-btn{display:flex}
-  .js .top.open .nav{display:block;position:absolute;top:100%;left:0;right:0;padding:8px 20px 24px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 24px 40px -24px rgba(22,16,33,.35)}
+  .js .top.open .nav{display:block;position:absolute;top:100%;left:0;right:0;box-sizing:border-box;max-height:calc(100dvh - 61px);overflow-y:auto;padding:8px 20px 24px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 24px 40px -24px rgba(22,16,33,.35)}
   .nav>a:not(.nav-cta){display:flex;align-items:center;min-height:56px;padding:0 4px;border-bottom:1px solid var(--line);font-size:17px;font-weight:600;line-height:normal;color:var(--ink);background:none}
   .nav .nav-cta{display:inline-flex;margin-top:20px}
 
@@ -453,29 +450,46 @@ body:has(>.doc){display:flex;flex-direction:column;min-height:100vh}
   .liq-btn:hover,.liq-btn:hover .liq-btn-arrow,.liq-elevate:hover{transform:none}
 }
 
-/* ---------- the CookieYes banner, in the site's type and colours ---------- */
-.cky-consent-bar,.cky-preference-center{border-color:var(--line)!important}
-.cky-consent-bar{box-shadow:0 -10px 34px rgba(22,16,33,0.08)!important}
-/* From tablet width up the banner lines up with the page's 1120px column (minus CookieYes's 24px
-   padding and its 1px border); phones keep CookieYes's full-width sheet. */
-@media (min-width:768px){
-  .cky-consent-bar{box-sizing:border-box!important;padding-left:max(0px,calc(max(24px,(100% - 1120px) / 2) - 25px))!important;padding-right:max(0px,calc(max(24px,(100% - 1120px) / 2) - 25px))!important}
+/* ---------- the cookie banner and the switches on /cookie-settings (consent.js) ---------- */
+/* While the banner is up, its height is room at the page's end and below whatever the keyboard focuses. */
+html{scroll-padding-bottom:var(--consent-h,0px)}
+body{padding-bottom:var(--consent-h,0px)}
+/* On a short screen its words scroll, and both answers stay in view. */
+.consent{position:fixed;inset:auto 0 0;z-index:1000;box-sizing:border-box;display:flex;max-height:60vh;padding:20px 20px max(20px,env(safe-area-inset-bottom));background:var(--ink);color:#fff;box-shadow:0 -12px 32px rgba(22,16,33,.16)}
+.consent-in{flex:1;max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.consent-in>:first-child{overflow-y:auto;margin:-4px;padding:4px}
+.consent p{margin:0;font-size:15px;line-height:1.625;color:rgba(255,255,255,.8)}
+.consent .consent-ask{margin-bottom:8px;font-family:var(--font-serif);font-size:22px;line-height:1.25;color:#fff}
+.consent a,.consent a:hover{color:#fff;font-weight:600;text-underline-offset:2px}
+.consent-acts{flex:none;display:flex;gap:10px}
+/* Two answers, alike in every way. The border shows only in forced colours. */
+.consent button{flex:1;box-sizing:border-box;min-height:48px;padding:0 12px;border:2px solid transparent;border-radius:9999px;background:#fff;color:var(--ink);font:600 15px/24px var(--font-sans);cursor:pointer;transition:background-color var(--duration-fast)}
+.consent button:hover{background:var(--line)}
+body>.consent :is(a,button):focus-visible{outline:2px solid var(--seq-300);outline-offset:2px}
+/* the homepage's button at the bottom of a phone lies under the banner: not for the keyboard either */
+body:has(.consent) .sticky-cta{visibility:hidden}
+/* nor is the banner over the open menu */
+body:has(.top.open) .consent{visibility:hidden}
+@media (min-width:640px){
+  .consent{padding:24px 32px max(24px,env(safe-area-inset-bottom))}
+  .consent button{flex:none;min-width:168px}
 }
-.cky-consent-container,.cky-modal{font-family:var(--font-sans)!important}
-.cky-title,.cky-preference-title{font-family:var(--font-serif)!important;font-weight:500!important;font-size:22px!important;line-height:1.25!important;letter-spacing:-0.01em;color:var(--ink)!important}
-.cky-notice-des,.cky-notice-des *,.cky-preference-content-wrapper,.cky-preference-content-wrapper *,.cky-accordion-header-des,.cky-accordion-header-des *,.cky-audit-table,.cky-empty-cookies-text{color:var(--ink-body)!important}
-.cky-accordion-btn{color:var(--ink)!important}
-.cky-btn{font-family:var(--font-sans)!important;font-weight:700!important;font-size:14px!important;letter-spacing:0!important;text-transform:none!important;border-radius:9999px!important;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
-/* Accept and reject are equally prominent. */
-.cky-btn-accept,.cky-btn-reject,.cky-btn-preferences{color:#ffffff!important;background-color:var(--ink)!important;border:1.5px solid var(--ink)!important}
-.cky-btn-accept:hover,.cky-btn-reject:hover,.cky-btn-preferences:hover{background-color:#2c2a35!important;border-color:#2c2a35!important}
-.cky-btn-customize{color:var(--ink)!important;background-color:transparent!important;border:1px solid #d9d7e0!important}
-.cky-btn-customize:hover{border-color:var(--ink)!important}
-.cky-show-desc-btn,.cky-always-active{color:var(--violet-pill)!important}
-.cky-switch input:checked{background-color:var(--violet)!important}
-.cky-btn-revisit-wrapper{background-color:var(--ink)!important}
-/* phones: lift CookieYes's round button above the homepage's sticky "Find your challenge" bar, which it would cover */
-@media (max-width:720px){body:has(.sticky-cta) .cky-btn-revisit-wrapper{bottom:calc(72px + max(20px,env(safe-area-inset-bottom)))}}
-/* The preferences window's close button sits beside the title; on 320px screens the title squeezed
-   it under the 24px minimum tap size (WCAG 2.5.8). */
-.cky-btn-close{flex-shrink:0;min-width:24px;min-height:24px}
+@media (min-width:1024px){.consent-in{flex-direction:row;align-items:center;justify-content:space-between;gap:40px}}
+@media print{.consent{display:none}body{padding-bottom:0}}
+
+.doc:has(.choices){gap:32px}
+.choices{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:24px;background:var(--surface-soft)}
+.choices label{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:20px 24px;border:1px solid var(--line);border-radius:16px;background:var(--surface);font-size:15px;line-height:1.55;color:var(--ink-body);cursor:pointer}
+.choices b{display:block;margin-bottom:4px;font-size:17px;line-height:normal;color:var(--ink)}
+/* The ring is ours: the board's grey alone is 1.5:1 on white, too faint to find the switch by (WCAG 1.4.11). */
+.choices input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:48px;height:28px;margin:2px 0 0;border-radius:9999px;background:#d9d4e3;box-shadow:inset 0 0 0 1px #847b91;cursor:pointer;transition:background-color .2s}
+.choices input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:9999px;background:#fff;box-shadow:0 1px 3px rgba(22,16,33,.25);transition:transform .2s}
+.choices input:checked{background:var(--violet);box-shadow:none}
+.choices input:checked::after{transform:translateX(20px)}
+.choices input:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.choices :disabled,.choices label:has(:disabled){cursor:default}
+.choices :disabled{opacity:.6}
+.choices-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 12px 4px}
+.choices-acts p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-body)}
+@media (forced-colors:active){.liq-btn-dark{border:2px solid}.choices input{-webkit-appearance:auto;appearance:auto}.choices input::after{content:none}}
+@media (prefers-reduced-motion:reduce){.choices input,.choices input::after{transition:none}}

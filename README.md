@@ -64,11 +64,12 @@ and run the check below.
   Ads), not this site, and leave out the cookies it sets. The cookie policy page waits for a
   corrected text; until then the cookie details are in the privacy policy's section 2
   (`/privacy#cookies`), and the footer links to seven pages.
-- The cookie settings page has one button that opens CookieYes's own preferences window instead
-  of the board's switches: CookieYes keeps the consent record, and the board's Advertising switch
-  has nothing to switch on this site.
-- On phones, CookieYes's round button for changing the choice sits above the homepage's sticky
-  "Find your challenge" bar instead of covering it.
+- The cookie settings page follows its board, without the Advertising switch: it has nothing to
+  switch on this site. The texts beside the switches and below them say what holds here, not the
+  board's words. Two things are added: a line that says what is saved, and a ring around the switch
+  while it is off (the board's grey alone is too faint to find it by).
+- The cookie banner is not on the boards. It looks and reads like the one on the Libido
+  Blueprint's pages, which share this address.
 - The favicons and the social card (`og.jpg`) are new, made from the logo and the hero for this
   release: the canvas has neither.
 - Fonts are served from this domain instead of Google Fonts, so no visitor data goes to Google.
@@ -153,8 +154,8 @@ and 390px. The differences:
   files, and the methodology page `libido-test/methodology.css` on top. The challenge pages and the
   glossary add `library.css` to those; change their HTML in `tools/library.mjs`.
 - All styles are in `public/site.css`: the canvas's tokens and design-system components first,
-  then the sections at 1440px, then the narrower layouts (900px and 720px) and the cookie
-  banner's overrides.
+  then the sections at 1440px, then the narrower layouts (900px and 720px), the cookie banner and
+  the cookie settings.
 - The small script in the `<head>` of `index.html` is allowed by its hash in the
   Content-Security-Policy. It is kept in `vercel.json`, and CloudFront serves the copy in loveiq's
   `infra/lib/sites-stack.ts`: change both (the deploy fails while they differ). If you change the
@@ -165,34 +166,40 @@ and 390px. The differences:
 
 Google Analytics 4 (`G-9WSTCKKBYQ`, a property in LoveIQ's GA account), PostHog (its own
 project in LoveIQ's EU organisation) and Microsoft Clarity (project `ysm6zkc9yr` in LoveIQ's
-Clarity account) run only after a visitor accepts analytics cookies in the CookieYes banner (a
-site in LoveIQ's CookieYes account). Before that the site loads none of them and stores only the
-`cookieyes-consent` cookie.
+Clarity account) run only after a visitor accepts analytics cookies in our cookie banner. Before
+that the site loads none of them and stores nothing.
 
-- `public/analytics.js` loads on every page and waits for CookieYes's `cookieyes_banner_load` and
-  `cookieyes_consent_update` events. It starts both tools once `getCkyConsent()` reports analytics
-  as accepted, and reloads the page if that consent is withdrawn. Clarity is told the choice with
+- `public/consent.js` draws the banner until the visitor has answered, on every page but
+  `/cookie-settings`, whose switches it runs. The answer is kept for up to a year (a browser may drop
+  it sooner, and the banner asks again) in the cookie `cookieyes-consent`, in the format of
+  CookieYes, whose banner this site had before: answers given to it still count, a yes it stored
+  before anyone gave one (`action:no`) doesn't. The Libido Blueprint's pages are loveiq's app on this
+  same address; they read and write the same cookie, so change its format only in both. A browser that
+  blocks cookies isn't asked: it couldn't keep the answer.
+- Every answer is also sent to `/api/consent`, a route of that app, which keeps the record that
+  proves it (`cookie_consent_log`: the cookie's random ID, the choice, the banner's version, the
+  time, the country, the first part of the address, no IP address). A new wording or a new choice
+  needs a new `VERSION` in `consent.js`. The team's own checks set the cookie `loveiq_probe=1` and
+  leave no record.
+- `public/analytics.js` starts the tools once `consent.js` says analytics is allowed, and only on the live
+  address: a copy of the site (staging, `localhost`) counts no visits. When that is taken back, the tools
+  record nothing more, every open page of `public/` reloads without them, and `consent.js` removes the
+  cookies and entries they left. A browser without `cookieStore` (before Chrome 87, Safari 18.4 and
+  Firefox 140) doesn't tell the other tabs: each follows once the visitor is back in it, and until then
+  Clarity, which has no switch of its own, still runs there. Clarity is told the choice with
   `consentv2` (analytics granted, ads denied); without that signal it treats visitors from the
   EU, UK and Switzerland as not consenting and keeps no cookie, so every page is a visit of its
   own. The Clarity project's Settings → Setup → Cookies switch is OFF, so the signal also governs
-  visitors from everywhere else. CookieYes's own script blocking
-  (`type="text/plain"` with `data-cookieyes`) is not used: it only handles tags added after
-  CookieYes has loaded, so on a static page consent given on an earlier visit never switched them
-  on.
+  visitors from everywhere else.
 - The start buttons on the Libido test's pages send Google Analytics one named event,
   `libido_test_click`, with the button's `place`. PostHog records the same clicks by itself, with the
   same `place`. The buttons' links also carry the visit's campaign tags to the test or, without a
   source, the name of the site that sent it: AP-Analytics counts the test's visits by them.
 - PostHog talks to `eu.i.posthog.com` directly. LoveIQ sends it through its own domain, but here
   the site's trailing-slash redirect would bounce every capture request, which ends in a slash.
-- Their hosts are in the Content-Security-Policy (`vercel.json` and `sites-stack.ts`; Clarity: `*.clarity.ms`). That includes `www.google.com`,
-  which GA4 calls even with Google signals and ad storage off.
-- The banner's colours and type are overridden at the end of `site.css`. Its wording and the
-  cookie list behind the "Customise" switches (`_ga`, `_ga_9WSTCKKBYQ`, PostHog's `ph_…` cookie
-  and Clarity's `_clck` and `_clsk` under Analytics, `cookieyes-consent` under Necessary, added by hand because the scanner
-  never consents) are edited in the CookieYes dashboard. A category without cookies shows no switch.
-- The CookieYes site is on the Free plan: 5,000 banner loads a month. Each load is reported to
-  `log.cookieyes.com/api/v1/log`, and each choice to `/api/v1/consent` (its consent log).
+- Their hosts are in the Content-Security-Policy (`vercel.json` and `sites-stack.ts`; Clarity:
+  `*.clarity.ms`), with `www.google.com`, which GA4 calls even with Google signals and ad storage
+  off. CookieYes's hosts are still there too: take them out of both once our banner is live.
 - The privacy page describes all of this, including the cookie names, so keep it in step.
 
 ## Checking
@@ -208,21 +215,23 @@ node check.mjs https://appliedpsychometrics.org  # the live site
 It checks the layout at 20 widths from 320px to 2560px in Chromium, WebKit (Safari) and
 Firefox, the animations (including reduced motion and no JavaScript), accessibility with axe
 (WCAG 2.2 AA), the 404 page, the Libido test's sample question and list of sections, the glossary's
-search, and that every local link and asset exists. Those checks, and `devices.mjs`, replace the cookie banner with an empty
-script so that it does not cover the page.
+search, and that every local link and asset exists. In those checks, and in `devices.mjs`, the
+visitor has already answered the cookie banner, so that it does not cover the page.
 
-`node banner.mjs [url]` opens the real cookie banner and its preferences window on the same 211
-device profiles, after each has slid in. Every button is scrolled into view and must then be on
-screen, at least 24px and clear of its neighbours. On screens 375px wide and narrower it also taps
-"Reject all" inside the window and checks the choice was saved. CI runs it on every push.
+`node banner.mjs [url]` answers the cookie banner on the same 211 device profiles: both answers must
+be on screen from the start, and every other button and switch, in the banner and in the settings it
+links to, once scrolled into view; each at least 24px and clear of its neighbours. The banner must
+leave every link of the open menu free, and "Reject optional" must save the choice. CI runs it on
+every push.
 
-The consent checks use the real banner on the real domain; a local run serves `public/` under
+The consent checks run on the real domain; a local run serves `public/` under
 `https://appliedpsychometrics.org`. They check the banner with axe and at phone width, that
-nothing loads before a choice or on the staging copy, and that GA4 and PostHog send after "Accept
-all" and on the next page. They also check that withdrawing consent stops both, and that nothing
-loads after "Reject all". Data requests are aborted, so a check never records a visit. PostHog ignores automated
-browsers, so the check tells the page it is not one. Both scripts answer `log.cookieyes.com`
-themselves, so a run uses none of the monthly banner loads and adds nothing to the consent log.
+nothing loads or is stored before a choice or on the staging copy, and that GA4, PostHog and Clarity send after "Accept
+all" and on the next page. They also check that a withdrawal stops all three and removes what they
+stored, that nothing loads after "Reject all", that every open tab follows an answer, that each is
+recorded once as given, and that one given to CookieYes still counts. Data requests are aborted, so a
+check never records a visit. PostHog ignores automated browsers, so the check tells the page it is not one. Both scripts
+answer `/api/consent` themselves, so a run adds nothing to our record.
 
 `node devices.mjs [url]` loads the homepage, the Libido test's two pages, the manifesto, the
 imprint, the privacy page, the cookie settings page and the 404 page on every phone, tablet and

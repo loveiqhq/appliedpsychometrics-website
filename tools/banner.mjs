@@ -1,15 +1,17 @@
-// The real cookie banner and its preferences window on every device profile devices.mjs uses.
-// A visitor must be able to read and answer it everywhere: after each window has slid in, every
-// button is scrolled into view (as a finger would scroll the sheet) and must then be on screen,
-// at least 24px, and clear of the buttons in its own row. Nothing may scroll the page sideways
-// or spill out of its box. On screens 375px wide or narrower, "Reject all" is tapped inside the
-// preferences window and must save the choice. Exits non-zero on any problem.
+// The cookie banner and the settings it links to, on every device profile devices.mjs uses, on the
+// page the Libido test's ads lead to.
+// A visitor must be able to read and answer both everywhere: the banner's two answers are on screen
+// from the start, every other button and switch once scrolled into view; each is at least 24px, and
+// clear of the others in its own row. Nothing may scroll the page sideways or spill out of its box.
+// The banner leaves every link of the open menu free. Then its "Settings" is tapped, and "Reject
+// optional" there, which must save the choice.
+// Exits non-zero on any problem.
 //
 //   node banner.mjs                                  # local copy of ../public, under the real domain
 //   node banner.mjs https://appliedpsychometrics.org # the live site
 //
-// CookieYes draws its banner only on the domain it is registered for, so a local run serves
-// ../public under https://appliedpsychometrics.org, as check.mjs does. OUT=<dir> saves screenshots.
+// A local run serves ../public under https://appliedpsychometrics.org, as check.mjs does.
+// OUT=<dir> saves screenshots.
 import * as pw from 'playwright';
 import { relay, serve } from './serve.mjs';
 
@@ -28,11 +30,9 @@ const profiles = [
 ];
 const SHOTS = new Set(['iPhone SE', 'iPhone 15 Pro Max', 'Galaxy S9+', 'Pixel 7 landscape', 'iPad Mini', 'iPad Mini landscape', 'iPad Pro 11 landscape', 'Desktop 1280x800', 'Desktop 1920x1080', 'Desktop 3440x1440', 'Folded 280', 'iPhone SE landscape']);
 
-// Everything a visitor could not use, judged the way a person meets it: after the window has
-// settled, each button is scrolled into view (as a finger would scroll the sheet), then it must
-// be on the screen, at least 24px (WCAG 2.5.8), and clear of the other buttons in its own row.
-// Content scrolling under the pinned footer is by design, so only buttons that share a parent row
-// are compared for overlap.
+// Everything a visitor could not use, judged the way a person meets it: each button and switch is
+// scrolled into view, then it must be on the screen, at least 24px (WCAG 2.5.8), and clear of the
+// others in its own row.
 const inspect = (rootSel) => {
   const out = [];
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
@@ -40,10 +40,15 @@ const inspect = (rootSel) => {
   const root = document.querySelector(rootSel);
   if (!root) return [`${rootSel} missing`];
   const rr = root.getBoundingClientRect();
-  if (rr.left < -0.5 || rr.right > vw + 0.5) out.push(`window wider than the screen (${Math.round(rr.left)}..${Math.round(rr.right)} of ${vw})`);
-  const btns = [...root.querySelectorAll('button')].filter((b) => b.offsetParent && getComputedStyle(b).visibility !== 'hidden');
+  if (rr.left < -0.5 || rr.right > vw + 0.5) out.push(`wider than the screen (${Math.round(rr.left)}..${Math.round(rr.right)} of ${vw})`);
+  const btns = [...root.querySelectorAll('button, input')].filter((b) => b.offsetParent && getComputedStyle(b).visibility !== 'hidden');
+  const free = (el) => {
+    const r = el.getBoundingClientRect();
+    return [r.top + 3, r.bottom - 3].every((y) => el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+  };
+  if (rootSel === '.consent') out.push(...btns.filter((b) => !free(b)).map((b) => `"${b.textContent}" isn't in view`));
   for (const b of btns) {
-    b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     const r = b.getBoundingClientRect();
     const t = (b.textContent || b.getAttribute('aria-label') || '').trim().slice(0, 24);
     if (r.width < 23.5 || r.height < 23.5) out.push(`"${t}" is ${r.width.toFixed(1)}x${r.height.toFixed(1)}px`);
@@ -55,19 +60,18 @@ const inspect = (rootSel) => {
     const a = row[i].getBoundingClientRect(), c = row[j].getBoundingClientRect();
     if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1) out.push(`"${row[i].textContent.trim()}" overlaps "${row[j].textContent.trim()}"`);
   }
-  for (const el of root.querySelectorAll('p, button, span, div')) {
+  if (rootSel === '#menu') {
+    for (const a of root.querySelectorAll('a')) {
+      if (!a.offsetParent) continue;
+      a.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      if (!free(a)) out.push(`"${a.textContent.trim()}" can't be reached`);
+    }
+  }
+  for (const el of root.querySelectorAll('p, button, span, div, b')) {
     if (!el.offsetParent || el.children.length) continue;
     if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === 'visible') out.push(`text spills out of ${el.className || el.tagName}`);
   }
   return [...new Set(out)];
-};
-
-// The banner and the preferences window slide in with CSS transitions (~1.2s). On a busy CI
-// machine that took longer than a fixed wait, and a few random profiles failed with every button
-// "off screen". So wait until no CookieYes transition is still running.
-const settle = async (page) => {
-  await page.waitForTimeout(300);
-  await page.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running' && a.effect?.target?.closest?.('.cky-consent-container, .cky-modal')), null, { timeout: 15000 });
 };
 
 const browsers = {};
@@ -82,35 +86,34 @@ async function worker() {
     const { name, defaultBrowserType, ...options } = d;
     const ctx = await browser.newContext(options);
     if (local) await relay(ctx, SITE, local);
-    // CookieYes counts each banner load as a pageview (5,000 a month on our plan) and keeps each
-    // choice as a consent record; answered here so the sweep uses neither.
-    await ctx.route('https://log.cookieyes.com/**', (r) => r.fulfill({ status: 204 }));
+    // Our record of every answer, answered here so the sweep writes none.
+    await ctx.route(`${SITE}/api/consent`, (r) => r.fulfill({ status: 204 }));
     const page = await ctx.newPage();
     const errors = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 140)));
     page.on('pageerror', (e) => errors.push(e.message.slice(0, 140)));
     const problems = [];
     try {
-      await page.goto(SITE + '/', { waitUntil: 'load' });
-      await page.locator('.cky-btn-accept').first().waitFor({ state: 'visible', timeout: 20000 });
-      await settle(page);
-      problems.push(...(await page.evaluate(inspect, '.cky-consent-container')).map((p) => `banner: ${p}`));
+      await page.goto(SITE + '/libido-test', { waitUntil: 'load' });
+      await page.locator('.consent').waitFor({ state: 'visible', timeout: 20000 });
+      problems.push(...(await page.evaluate(inspect, '.consent')).map((p) => `banner: ${p}`));
       if (OUT && SHOTS.has(name)) await page.screenshot({ path: `${OUT}/b-${name.replace(/\W+/g, '_')}.png` });
-      await page.locator('.cky-btn-customize').first().click();
-      await page.locator('.cky-modal.cky-modal-open').waitFor({ state: 'visible', timeout: 10000 });
-      await settle(page);
-      problems.push(...(await page.evaluate(inspect, '.cky-modal.cky-modal-open .cky-preference-center')).map((p) => `preferences: ${p}`));
-      if (OUT && SHOTS.has(name)) await page.screenshot({ path: `${OUT}/p-${name.replace(/\W+/g, '_')}.png` });
-      if (d.viewport.width <= 375) {
-        const reject = page.locator('.cky-modal-open .cky-btn-reject');
-        await reject.scrollIntoViewIfNeeded();
-        await reject.tap({ timeout: 5000 }).catch(() => reject.click({ timeout: 5000 }));
-        await page.waitForTimeout(800);
-        const consent = (await ctx.cookies()).find((c) => c.name === 'cookieyes-consent')?.value ?? '';
-        if (!/consent:no/.test(consent) || !/action:yes/.test(consent)) problems.push(`preferences: tapping Reject all did not save the choice (${consent.slice(0, 60)})`);
+      const press = (what) => (d.hasTouch ? what.tap({ timeout: 10000 }) : what.click({ timeout: 10000 }));
+      const menu = page.locator('.menu-btn');
+      if (await menu.isVisible()) {
+        await press(menu);
+        problems.push(...(await page.evaluate(inspect, '#menu')).map((p) => `menu: ${p}`));
+        await press(menu);
       }
+      await press(page.getByRole('link', { name: 'Settings', exact: true }));
+      await page.waitForURL(SITE + '/cookie-settings');
+      problems.push(...(await page.evaluate(inspect, '.choices')).map((p) => `settings: ${p}`));
+      if (OUT && SHOTS.has(name)) await page.screenshot({ path: `${OUT}/s-${name.replace(/\W+/g, '_')}.png` });
+      await press(page.getByRole('button', { name: 'Reject optional' }));
+      const consent = (await ctx.cookies()).find((c) => c.name === 'cookieyes-consent')?.value ?? '';
+      if (!/consent:no,action:yes/.test(consent)) problems.push(`settings: "Reject optional" did not save the choice (${consent.slice(0, 60)})`);
     } catch (e) {
-      problems.push(`could not open the banner: ${String(e.message).split('\n')[0].slice(0, 120)}`);
+      problems.push(`could not answer: ${String(e.message).split('\n')[0].slice(0, 120)}`);
     }
     problems.push(...errors.map((e) => `console: ${e}`));
     checked++;

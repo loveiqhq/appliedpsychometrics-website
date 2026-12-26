@@ -266,7 +266,7 @@
   .science-in{margin-top:32px;gap:40px}
   .science ol{margin-top:0}
   .science figure{padding:28px 24px}
-  .foot-lt{padding:24px 20px 88px} /* room for CookieYes's round button */
+  .foot-lt{padding:24px 20px}
   .foot-lt .sec-in{gap:8px}
   .foot-lt a{display:inline-flex;align-items:center;min-height:44px}
 }

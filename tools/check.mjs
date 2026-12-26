@@ -15,9 +15,13 @@
 //    tags (or the site that sent the visit) go along to the test, everything shows without JavaScript,
 //    and the methodology page's list at the side marks the section being read; a challenge page sends its
 //    own name along as the campaign, and the glossary's search finds a term by its words
-// 6. consent: the real cookie banner shows and passes axe, nothing loads before a choice, GA4,
-//    PostHog and Clarity send after "Accept all" and on the next page, Clarity sets no advertising
-//    cookies, withdrawing removes its cookies, and nothing loads after "Reject all"
+// 6. consent: the cookie banner shows, passes axe and leaves room for the page's end; nothing loads or is
+//    stored before a choice; GA4, PostHog and Clarity send after "Accept all" and on the next page, Clarity
+//    sets no advertising cookies; nothing loads after "Reject all", which removes what the tools left and
+//    keeps the Libido test's saved answers; the settings change either answer, a withdrawal ends the tools
+//    and what they stored; another open tab follows; every answer is recorded once, as given, a team
+//    check's never, nor one the browser didn't keep; an answer to CookieYes, the banner before ours, still
+//    counts, a yes it stored before anyone gave one doesn't; a yes on a copy of the site starts nothing
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,14 +51,9 @@ const check = (ok, msg) => {
 // The Libido test itself, answered by loveiq's app on the same address, not by this repo.
 const APP = ['/libido-blueprint'];
 const PAGES = ['/', '/libido-test', '/libido-test/methodology', '/manifesto', '/imprint', '/privacy', '/cookie-settings', '/terms', '/terms-of-use', '/subscription-terms', '/disclaimer', ...SAMPLES];
-// CookieYes draws its banner only on the registered domain, and a banner over the page would hide
-// what sections 2-4 look at, so they get an empty stand-in. Section 6 uses the real banner.
-const noBanner = (target) => target.route('https://cdn-cookieyes.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
-// The real banner reports every load to CookieYes as a pageview (5,000 a month on our plan) and
-// every choice as a consent record. Answered here, so checks use neither.
-const noCookieYesLog = (target) => target.route('https://log.cookieyes.com/**', (r) => r.fulfill({ status: 204 }));
+// A banner over the page would hide what sections 2-5 look at, so there the visitor has already said no.
+const noBanner = (target) => (target.context?.() ?? target).addCookies([{ name: 'cookieyes-consent', value: 'action:yes', url: base }]);
 const SITE = 'https://appliedpsychometrics.org';
-const STAGING = 'https://staging.appliedpsychometrics.org';
 const TRACKERS = /googletagmanager\.com|google-analytics\.com|analytics\.google\.com|www\.google\.[a-z.]+\/g\/|posthog\.com|clarity\.ms|c\.bing\.com/;
 const SENDS = /\/g\/collect|posthog\.com\/(i\/v0\/e|e|batch|s)\//;
 // Clarity's uploads are answered instead: aborted, its beacons log errors in WebKit and Firefox.
@@ -83,6 +82,7 @@ const WIDTHS = [320, 360, 375, 390, 412, 430, 600, 768, 820, 834, 900, 1024, 110
   check(csp.includes(`script-src ${hash}`), `CSP allows the inline script (${hash})`);
   for (const file of fs.readdirSync(path.join(ROOT, 'public'), { recursive: true }).filter((f) => f.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(ROOT, 'public', file), 'utf8');
+    check(/src="\/consent\.js" defer>[\s\S]*src="\/analytics\.js" defer>/.test(html), `${file} loads the cookie banner, then analytics`);
     for (const [, ref] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
       if (APP.includes(ref)) continue;
       const target = path.join(ROOT, 'public', ref === '/' ? 'index.html' : path.extname(ref) ? ref : `${ref}.html`);
@@ -350,20 +350,28 @@ for (const name of browsers) {
   }
 
   // ---------- 6. consent ----------
-  // The real CookieYes banner, on the real domain: a local check serves ../public under it. GA4 and
-  // PostHog data requests are aborted and Clarity's answered here, so a check never records a visit. PostHog ignores
-  // automated browsers, so the page is told it is not one.
-  for (const [choice, width] of [['accept', 1440], ['reject', 390]]) {
+  // On the real domain: a local check serves ../public under it. GA4 and PostHog data requests are aborted,
+  // Clarity's and our own record's answered here, so a check never records a visit or an answer. PostHog
+  // ignores automated browsers, so the page is told it is not one.
+  const EARLIER = 'consentid:Q0hFQ0tDSEVDS0NIRUNLQ0hFQ0tDSEVDS0NIRUNLQ0g,consent:yes,action:yes,necessary:yes,functional:yes,analytics:yes,performance:yes,advertisement:yes';
+  for (const [visit, width] of [['accept', 1440], ['reject', 390], ['earlier', 1440]]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, ...(name === 'chromium' && { userAgent: CHROME_UA }) });
     await ctx.addInitScript(() => {
       Object.defineProperty(navigator, 'webdriver', { get: () => false });
       if (navigator.userAgentData) Object.defineProperty(navigator, 'userAgentData', { get: () => ({ brands: [{ brand: 'Google Chrome', version: '149' }], mobile: false, platform: 'macOS' }) });
     });
+    // An older browser, which doesn't report a new answer: another tab learns of it once it is seen again.
+    if (visit === 'reject') await ctx.addInitScript(() => Object.defineProperty(window, 'cookieStore', { value: undefined }));
     if (base !== SITE) await relay(ctx, SITE, base);
-    await noCookieYesLog(ctx);
+    const records = [];
+    await ctx.route(`${SITE}/api/consent`, (route) => {
+      records.push(route.request().postDataJSON());
+      return route.fulfill({ status: 204 });
+    });
     const tracked = [];
     await ctx.route(TRACKERS, (route) => {
-      tracked.push(route.request().url());
+      // Google sends several events at once in the body.
+      tracked.push(route.request().url() + (/\/g\/collect/.test(route.request().url()) ? ` ${route.request().postData()}` : ''));
       if (CLARITY_SENDS.test(route.request().url())) return clarityOk(route);
       return SENDS.test(route.request().url()) ? route.abort() : route.fallback();
     });
@@ -379,85 +387,172 @@ for (const name of browsers) {
     // loads while the page reloads), so WebKit also reports them as page errors (seen 19 Dec 2026).
     page.on('pageerror', (e) => !cutShort.test(e.message) && errors.push(e.message));
     const until = async (test) => {
-      for (let t = 0; t < 48 && !test(); t++) await page.waitForTimeout(250);
-      return test();
+      for (let t = 0; t < 48; t++) {
+        if (await test()) return true;
+        await page.waitForTimeout(250);
+      }
+      return false;
     };
+    const banner = page.locator('.consent');
+    const all = () => [/google-analytics\.com\/g\/collect/, /posthog\.com\/(i\/v0\/e|e|batch)\//, /clarity\.ms\/collect/].every((sent) => tracked.some((u) => sent.test(u)));
+    // Judged by the page's own state: the last page's beacons, sent as it unloads, prove nothing about this one.
+    const running = (tab = page) => tab.evaluate(() => !!(window.posthog && window.posthog.__loaded) && typeof window.gtag === 'function').catch(() => false);
+    const loaded = (tab = page) => tab.evaluate(() => ['posthog', 'gtag', 'clarity'].filter((tool) => tool in window)).catch(() => ['the page is still reloading']);
+    // Everything on the device but the answer itself.
+    const kept = async () => [
+      ...(await ctx.cookies()).filter((c) => c.name !== 'cookieyes-consent').map((c) => c.name),
+      ...(await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)])),
+    ];
+    const answer = async () => (await ctx.cookies(SITE)).find((c) => c.name === 'cookieyes-consent')?.value ?? '';
+    // One new record, saying what the cookie says, under the visitor's one ID.
+    let id;
+    const recorded = async (choice, analytics, where) => {
+      await until(() => records.length);
+      const [r, ...more] = records.splice(0);
+      const cookie = await answer();
+      id ??= r?.consentId;
+      const yes = analytics ? 'yes' : 'no';
+      const right = r?.choice === choice && r.analytics === analytics && !r.functional && !r.advertisement && r.path === where && r.version.endsWith('.ap-site');
+      return right && !more.length && r.consentId === id && cookie === `consentid:${id},consent:${yes},action:yes,necessary:yes,functional:no,analytics:${yes},performance:no,advertisement:no,other:no` ? true : JSON.stringify([r, more.length, cookie]);
+    };
+    const settings = async (tab = page) => tab.locator('.choices').evaluate((el) => `${el.querySelector('[name="analytics"]').checked} "${el.querySelector('[role="status"]').textContent}"`);
+
+    if (visit === 'earlier') {
+      const COPY = 'https://staging.appliedpsychometrics.org';
+      await relay(ctx, COPY, base);
+      const give = (value, url) => ctx.addCookies([{ name: 'cookieyes-consent', value, url, sameSite: 'Strict', secure: true }]);
+      await give(EARLIER.replace('action:yes', 'action:no'), SITE);
+      await page.goto(SITE + '/', { waitUntil: 'load' });
+      await page.waitForTimeout(3000);
+      check(!tracked.length && !(await loaded()).length && (await banner.count()) === 1, `${name} consent: a yes that nobody gave starts nothing, and the banner asks (${(await loaded()).join(', ') || 'no tool'})`);
+      await give(EARLIER, COPY);
+      await page.goto(COPY + '/', { waitUntil: 'load' });
+      await page.waitForTimeout(3000);
+      check(!tracked.length && !(await loaded()).length, `${name} consent: a yes on a copy of the site starts nothing (${(await loaded()).join(', ') || 'no tool'})`);
+      await give(EARLIER, SITE);
+      await page.goto(SITE + '/', { waitUntil: 'load' });
+      check((await until(running)) && !(await banner.count()) && !records.length, `${name} consent: an answer given to CookieYes still counts, without a new banner`);
+      await ctx.addCookies([{ name: 'loveiq_probe', value: '1', url: SITE }]);
+      await page.goto(SITE + '/cookie-settings', { waitUntil: 'load' });
+      await page.locator('.choices [data-consent="reject_all"]').click();
+      await page.waitForTimeout(1000);
+      check((await answer()).includes(',analytics:no,') && !records.length, `${name} consent: a team check's answer is kept, not recorded`);
+      const blocked = await ctx.newPage();
+      await blocked.addInitScript(() => {
+        Object.defineProperty(document, 'cookie', { get: () => '', set: () => {} });
+        Object.defineProperty(navigator, 'cookieEnabled', { get: () => false });
+      });
+      await blocked.goto(SITE + '/', { waitUntil: 'load' });
+      const asked = await blocked.locator('.consent').count();
+      await blocked.goto(SITE + '/cookie-settings', { waitUntil: 'load' });
+      await blocked.locator('.choices [data-consent="accept_all"]').click();
+      await blocked.waitForTimeout(500);
+      check(!asked && !records.length && (await settings(blocked)).startsWith('false'), `${name} consent: with cookies blocked no page asks, and an answer that can't be kept isn't recorded (${asked} banner, ${records.length} records)`);
+      await ctx.close();
+      continue;
+    }
+
     await page.goto(SITE + '/', { waitUntil: 'load' });
-    const button = page.locator(choice === 'accept' ? '.cky-btn-accept' : '.cky-btn-reject').first();
-    const shown = await button.waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false);
+    const shown = await banner.waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false);
     check(shown, `${name} consent @${width}px: the cookie banner shows`);
     if (!shown) {
       await ctx.close();
       continue;
     }
-    const a11y = await new AxeBuilder({ page }).include('.cky-consent-container').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+    const a11y = await new AxeBuilder({ page }).include('.consent').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
     check(!a11y.violations.length, `${name} consent @${width}px: the banner's accessibility${a11y.violations.map((v) => ` [${v.impact}] ${v.id}`).join('')}`);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check(wide <= 0, `${name} consent @${width}px: the banner fits the screen (${wide}px over)`);
-    const cookies = (await ctx.cookies()).map((c) => c.name);
-    check(!tracked.length && cookies.every((c) => c === 'cookieyes-consent'), `${name} consent: nothing loads before a choice (${tracked.length} requests; cookies: ${cookies.join(', ') || 'none'})`);
-    await button.click();
-    if (choice === 'accept') {
-      const all = () =>
-        tracked.some((u) => /google-analytics\.com\/g\/collect/.test(u)) &&
-        tracked.some((u) => /posthog\.com\/(i\/v0\/e|e|batch)\//.test(u)) &&
-        tracked.some((u) => /clarity\.ms\/collect/.test(u));
+    const clear = await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      return Math.round(document.querySelector('.consent').getBoundingClientRect().top - document.querySelector('footer').getBoundingClientRect().bottom);
+    });
+    check(clear >= -1, `${name} consent @${width}px: the page's end can be scrolled clear of the banner (${clear}px between them)`);
+    const before = [...(await kept()), ...(await ctx.cookies()).map((c) => c.name)];
+    check(!tracked.length && !before.length && !records.length, `${name} consent: nothing loads or is stored before a choice (${tracked.length} requests; ${before.join(', ') || 'nothing stored'})`);
+
+    // Another tab, opened before the answer; and, before a no, what an earlier yes would have left and
+    // the Libido test's saved answers.
+    const tab = await ctx.newPage();
+    await tab.goto(SITE + (visit === 'reject' ? '/cookie-settings' : '/manifesto'), { waitUntil: 'load' });
+    if (visit === 'reject') check(!(await tab.locator('.consent').count()) && (await settings(tab)) === 'false "You haven’t chosen yet, so analytics is off."', `${name} consent: the settings ask without the banner (${await settings(tab)})`);
+    const tabSeen = () => tab.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+    // A second window beside the first was never hidden: coming back to it is a focus.
+    const windowSeen = () => tab.evaluate(() => window.dispatchEvent(new Event('focus')));
+    if (visit === 'reject')
+      await page.evaluate(() => {
+        for (const left of ['_ga', '_ga_9WSTCKKBYQ', '_clck', '__liq_vid']) document.cookie = `${left}=1; path=/; Secure`;
+        for (const key of ['ph_test', 'loveiq-utm', 'libido-blueprint-draft']) localStorage.setItem(key, '1');
+      });
+    await page.locator(`.consent [data-consent="${visit}_all"]`).click();
+    if (visit === 'reject') {
+      const left = await kept();
+      check(left.join() === 'libido-blueprint-draft', `${name} consent: a no removes what the tools left, and nothing else (${left.join(', ')})`);
+      await page.evaluate(() => localStorage.clear());
+    }
+    const said = await recorded(`${visit}_all`, visit === 'accept', '/');
+    check(said === true, `${name} consent: "${visit === 'accept' ? 'Accept' : 'Reject'} all" is stored and recorded once${said === true ? '' : ': ' + said}`);
+    const room = () => page.evaluate(() => getComputedStyle(document.body).paddingBottom);
+    check(!(await banner.count()) && (await until(async () => (await room()) === '0px')), `${name} consent @${width}px: the banner is gone, and its room with it (${await room()})`);
+
+    if (visit === 'reject') await windowSeen();
+    check(!(await tab.locator('.consent').count()) && (visit === 'reject' ? (await settings(tab)) === 'false "Saved: analytics is off."' : await until(() => running(tab))), `${name} consent: another open tab follows "${visit === 'accept' ? 'Accept' : 'Reject'} all"`);
+
+    if (visit === 'accept') {
       check(await until(all), `${name} consent: GA4, PostHog and Clarity send after "Accept all"`);
-      // Judged by the new page's own state: the old page's last beacon, sent as it unloads, would
-      // otherwise pass this on its own.
-      const running = () => page.evaluate(() => !!(window.posthog && window.posthog.__loaded) && typeof window.gtag === 'function').catch(() => false);
       await page.reload({ waitUntil: 'load' });
-      let held = false;
-      for (let t = 0; t < 48 && !held; t++) held = (await running()) || (await page.waitForTimeout(250), false);
-      check(held, `${name} consent: the choice holds on the next page`);
-      const clarityCookies = async () => (await ctx.cookies()).map((c) => c.name).filter((c) => /^_cl(ck|sk)$/.test(c));
+      check(await until(running), `${name} consent: the choice holds on the next page`);
       // _clsk is written only once an upload has succeeded, and the checks abort uploads.
-      check((await clarityCookies()).includes('_clck'), `${name} consent: Clarity keeps its identifier cookie (${(await clarityCookies()).join(', ') || 'none'})`);
+      check(await until(async () => (await kept()).includes('_clck')), `${name} consent: Clarity keeps its identifier cookie (${(await kept()).join(', ') || 'nothing'})`);
       // Told ads are allowed, Clarity syncs Microsoft's advertising ID (MUID) through an image from
       // c.clarity.ms, which sets cookies on clarity.ms and bing.com. The CSP blocks it; this checks it.
       const microsoft = (await ctx.cookies()).filter((c) => /clarity\.ms|bing\.com/.test(c.domain)).map((c) => c.name);
       check(!microsoft.length, `${name} consent: Clarity sets no advertising cookies (${microsoft.join(', ') || 'none'})`);
-      // Withdrawing: the round button CookieYes leaves on the page reopens the choice, and
-      // "Reject all" there reloads the page without analytics.
-      await page.locator('.cky-btn-revisit').click();
-      const reloaded = page.waitForEvent('load', { timeout: 15000 }).then(() => true, () => false);
-      await page.locator('.cky-modal .cky-btn-reject').click();
-      await reloaded;
+      // Withdrawing, in the settings: the page starts again without the tools and what they stored.
+      await page.bringToFront();
+      await page.goto(SITE + '/cookie-settings', { waitUntil: 'load' });
+      await until(running);
+      await page.waitForTimeout(1500); // Google records a visit's length from its first second on
+      const on = await settings();
+      const load = (p) => p.waitForEvent('load', { timeout: 15000 }).then(() => true, () => false);
+      await page.locator('.choices [name="analytics"]').click();
+      const flipped = await settings();
+      const sent = tracked.length;
+      const [reloaded, tabReloaded] = [load(page), load(tab)];
+      await page.locator('.choices [data-consent="custom"]').click();
+      const again = await reloaded;
+      const off = await recorded('custom', false, '/cookie-settings');
+      check(off === true, `${name} consent: a withdrawal is stored and recorded once${off === true ? '' : ': ' + off}`);
+      check((await tabReloaded) && !(await loaded(tab)).length, `${name} consent: another open tab follows a withdrawal`);
       await page.waitForTimeout(3000);
-      check(!(await running()) && !(await page.evaluate(() => 'posthog' in window || 'gtag' in window || 'clarity' in window)), `${name} consent: withdrawing it stops analytics`);
-      check(!(await clarityCookies()).length, `${name} consent: withdrawing it removes Clarity's cookies (${(await clarityCookies()).join(', ') || 'none'})`);
+      const left = [...(await loaded()), ...(await kept())];
+      check(again && !left.length, `${name} consent: withdrawing it stops analytics and removes what it stored (${left.join(', ') || 'nothing left'})`);
+      // That length is recorded as the page goes. What was recorded before may still be sent.
+      const late = tracked.slice(sent).filter((sends) => /en=user_engagement/.test(sends));
+      check(!late.length, `${name} consent: Google Analytics records nothing once it is withdrawn (${late.length} hits)`);
+      check(on === 'true "Saved: analytics is on."' && flipped === 'false "Not saved yet."' && (await settings()) === 'false "Saved: analytics is off."', `${name} consent: the settings show the answer (${on}, ${flipped}, then ${await settings()})`);
+      await page.goBack({ waitUntil: 'load' }).catch(() => {});
+      await page.waitForTimeout(1500);
+      check(!(await loaded()).length && !(await banner.count()), `${name} consent: the page before follows the withdrawal (${(await loaded()).join(', ') || 'no tool'})`);
     } else {
-      await page.waitForTimeout(4000);
-      await page.reload({ waitUntil: 'load' });
       await page.waitForTimeout(3000);
-      check(!tracked.length, `${name} consent: nothing loads after "Reject all", on that page or the next (${tracked.length} requests)`);
-      // CookieYes's round button for changing the choice must stay clear of the sticky phone button.
-      const overlap = await page.evaluate(() => {
-        const a = document.querySelector('.cky-btn-revisit-wrapper')?.getBoundingClientRect();
-        const b = document.querySelector('.sticky-cta .liq-btn')?.getBoundingClientRect();
-        if (!a?.width || !b?.width) return -1;
-        return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
-      });
-      check(overlap === 0, `${name} consent @${width}px: the cookie button stays clear of the sticky button (${overlap < 0 ? 'one of them is missing' : overlap + 'px² overlap'})`);
+      await page.goto(SITE + '/cookie-settings', { waitUntil: 'load' });
+      await page.waitForTimeout(3000);
+      const left = await kept();
+      check(!tracked.length && !left.length, `${name} consent: nothing loads or is stored after "Reject all", on that page or the next (${tracked.length} requests; ${left.join(', ') || 'nothing stored'})`);
+      await page.locator('.choices [data-consent="accept_all"]').dblclick();
+      await page.waitForTimeout(300);
+      const yes = await recorded('accept_all', true, '/cookie-settings');
+      check(yes === true && (await until(all)), `${name} consent: a yes in the settings is recorded once for a double click, and starts the tools${yes === true ? '' : ': ' + yes}`);
+      await tabSeen();
+      check((await settings(tab)) === 'true "Saved: analytics is on."', `${name} consent: another open tab follows that yes (${await settings(tab)})`);
+      // Chromium gives a form back as it was left.
+      await page.locator('.choices [name="analytics"]').click();
+      await page.goto(SITE + '/imprint', { waitUntil: 'load' });
+      await page.goBack({ waitUntil: 'load' });
+      check((await settings()) === 'true "Saved: analytics is on."', `${name} consent: a switch left without saving shows the saved answer again (${await settings()})`);
     }
-    check(!errors.length, `${name} consent (${choice}): no console errors${errors.length ? ': ' + [...new Set(errors)].map((e) => e.slice(0, 160)).join('; ') : ''}`);
-    await ctx.close();
-  }
-  // The staging copy is not a visit: even after a yes there, nothing loads into the live accounts.
-  if (base !== SITE) {
-    const ctx = await browser.newContext();
-    await relay(ctx, STAGING, base);
-    await noBanner(ctx);
-    const tracked = [];
-    await ctx.route(TRACKERS, (route) => (tracked.push(route.request().url()), route.abort()));
-    const page = await ctx.newPage();
-    await page.goto(STAGING + '/', { waitUntil: 'load' });
-    await page.evaluate(() => {
-      window.getCkyConsent = () => ({ categories: { analytics: true } });
-      document.dispatchEvent(new Event('cookieyes_banner_load'));
-    });
-    await page.waitForTimeout(1000);
-    check(!tracked.length, `${name} consent: nothing loads on the staging copy, even after a yes (${tracked.length} requests)`);
+    check(!errors.length, `${name} consent (${visit}): no console errors${errors.length ? ': ' + [...new Set(errors)].map((e) => e.slice(0, 160)).join('; ') : ''}`);
     await ctx.close();
   }
   await browser.close();
