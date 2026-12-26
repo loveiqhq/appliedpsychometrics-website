@@ -5,7 +5,8 @@ with no build step, hosted on AWS since 6 December 2026 (S3 behind CloudFront, d
 `infra/lib/sites-stack.ts`; Vercel before). Every push to `main` goes live through
 `.github/workflows/deploy.yml`. A push to `staging` goes to staging.appliedpsychometrics.org instead,
 a copy to look at first: search engines are asked to stay away from it, and nothing there counts in
-analytics. Other branches get no preview.
+analytics. A folder named `review-…` there holds drafts, put there by hand: a deploy leaves it alone.
+Other branches get no preview.
 
 ## Where the design comes from
 

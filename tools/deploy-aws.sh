@@ -52,6 +52,7 @@ done
 removed=0
 while IFS= read -r key; do
   [[ -z $key || $key == None ]] && continue
+  [[ $key == review-*/* ]] && continue # drafts put on the staging copy by hand, for their reviewer
   if ! printf '%s\n' "${files[@]}" | grep -qxF -- "$key"; then
     aws s3 rm "s3://$BUCKET/$key" --only-show-errors
     removed=$((removed + 1))
