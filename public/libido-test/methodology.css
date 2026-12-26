@@ -19,7 +19,7 @@
   .method .start{min-height:40px;border-width:2px;padding-block:0}
 }
 .method .foot-lt{padding:0}
-.method .foot-lt .sec-in{max-width:1328px;padding:24px var(--e);gap:12px}
+.method .foot-lt .sec-in{align-items:center;max-width:1328px;padding:24px var(--e);gap:12px}
 .method .foot-lt a{color:inherit;text-decoration:underline}
 
 /* ---------- opening ---------- */

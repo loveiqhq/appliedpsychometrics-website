@@ -1,12 +1,15 @@
-// The Libido test's landing page and its methodology page. Without this script they work too: they only
-// lose the campaign's tags, the button's second label, the motion and the mark on the list at the side.
+// The Libido test's landing page, its methodology page, the challenge pages and the glossary. Without this
+// script they work too: they only lose the campaign's tags, the button's second label, the motion, the mark
+// on the list at the side and the glossary's search.
 {
   // The visit's campaign tags go along to the test. A visit without a source names the site that sent it:
-  // coming from here, the test would only see this one.
+  // coming from here, the test would only see this one. A challenge or glossary page adds its own name as
+  // the campaign, so AP-Analytics shows which of them brings people.
   let tags = location.search;
   const from = new URL(document.referrer || location.href).hostname.replace(/^www\./, '');
   if (from !== location.hostname && !/[?&](utm_source|gclid|gbraid|wbraid)=/.test(tags)) {
     tags += `${tags ? '&' : '?'}utm_source=${encodeURIComponent(from)}&utm_medium=referral`;
+    if (/^\/(challenges|glossary)\b/.test(location.pathname)) tags += `&utm_campaign=${location.pathname.slice(1).replace('/', '.')}`;
   }
   const start = document.querySelectorAll('a[href="/libido-blueprint"]');
   for (const a of start) {
@@ -48,6 +51,17 @@
       else cards.removeAttribute('tabindex');
     }).observe(cards);
   }
+
+  // The glossary's search: only the terms with these words stay, or those people say instead of them.
+  document.querySelector('.find input')?.addEventListener('input', (e) => {
+    const words = e.target.value.trim().toLowerCase();
+    let left = 0;
+    for (const term of document.querySelectorAll('.letters li')) {
+      term.hidden = !`${term.textContent} ${term.dataset.also ?? ''}`.toLowerCase().includes(words);
+      if (!term.hidden) left++;
+    }
+    document.querySelector('.letters p').textContent = left ? '' : 'No term has these words.';
+  });
 
   // The methodology page's list at the side marks the section being read.
   const toc = [...document.querySelectorAll('.toc a')];

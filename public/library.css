@@ -1,0 +1,170 @@
+/* The challenge pages (/challenges/…) and the glossary, written by tools/library.mjs. Built from the Master
+   File's boards "Challenge 110" and "Glossary term": their 1280px values are the default, and those of the
+   390px boards start at 720px. Tokens and the menu come from site.css, the reset, the button and the footer
+   from libido-test.css, the header from libido-test/methodology.css. */
+
+.lib{--g:clamp(24px,5vw,64px);--e:var(--g);--rule:#16102114;--edge:#1610212e}
+.lib :is(.top-in,.foot-lt .sec-in){max-width:1152px}
+.lib main{box-sizing:border-box;max-width:1280px;margin:0 auto;padding:24px var(--g) 56px;display:flex;flex-direction:column;gap:56px}
+.lib main>section{display:flex;flex-direction:column;gap:20px}
+.lib h1{max-width:760px;font-size:46px;line-height:1.18;font-weight:700;letter-spacing:-.01em}
+.lib h2{font-size:34px;line-height:1.3}
+.lib h3{font-family:var(--font-serif);font-size:20px;line-height:24px;font-weight:500;letter-spacing:-.2px}
+.box{box-sizing:border-box;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--shadow-card)}
+:is(.ask,.gloss)>a{align-self:flex-start;margin:-4px 0;padding:4px 0;font-size:14px;line-height:20px;font-weight:700;text-decoration:none}
+
+/* ---------- a challenge ---------- */
+.crumbs{margin-bottom:-40px;font-size:12px;line-height:19.2px;color:var(--ink-muted)}
+.crumbs ol{display:flex;flex-wrap:wrap;gap:6px 8px}
+.crumbs li:not(:last-child)::after{content:"›";content:"›" / "";margin-left:8px}
+.crumbs a{padding:6px 0;color:inherit;text-decoration:none}
+.crumbs [aria-current]{font-weight:700;color:var(--ink)}
+.lib .ch-hero{padding:48px 56px;border-radius:27px;background:linear-gradient(120deg,#fff0eb 0%,var(--surface-lilac) 55%,#f2effa 100%)}
+.ch-hero h1 span{display:block;color:var(--violet)}
+.ch-hero p{max-width:720px;font-size:16.5px;line-height:23px;color:var(--ink-body)}
+.ch-hero .liq-btn{align-self:flex-start}
+
+.rows{padding:8px 24px}
+.rows>div{display:flex;gap:8px 32px;padding:20px 0}
+.rows>div+div{border-top:1px solid var(--line)}
+.rows h3{flex:none;width:240px}
+.rows>div>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;font-size:16px;line-height:25.6px;color:var(--ink-body)}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.facts p{display:flex;flex-direction:column;gap:2px;min-width:104px;padding:12px 16px;border-radius:18px;background:var(--surface-soft)}
+.facts b{font:600 26px/1 var(--font-serif);color:var(--violet-pill)}
+.facts p{font-size:12px;line-height:19.2px;color:var(--ink-muted)}
+.rows details{font-size:13px;line-height:20px;color:var(--ink-muted)}
+.rows summary{width:fit-content;padding:3px 0;cursor:pointer}
+.rows details li{margin-top:8px}
+.rows details a{padding:4px 0;color:inherit}
+
+/* The nine lists are one radio group: its labels are the tabs, and the picked one's list shows. */
+.why{display:grid;grid-template-columns:240px minmax(0,1fr);gap:2px 32px;min-width:0;margin:-4px 0 0;padding:16px 24px}
+.why label{position:relative;grid-column:1;align-self:start;display:flex;align-items:center;gap:12px;margin-left:-14px;padding:12px 14px;border-radius:14px;cursor:pointer}
+.why label span{flex:1;display:flex;flex-direction:column;gap:2px;font-family:var(--font-serif);font-size:20px;line-height:24px;letter-spacing:-.2px}
+.why label i{font:400 12px/19.2px var(--font-sans);letter-spacing:0;color:var(--ink-muted)}
+.why label b{display:flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:9999px;background:#f0eef4;font-size:12px;line-height:19.2px;color:var(--ink-muted)}
+.why>div{grid-column:2;padding:8px 12px}
+.why h3{margin-bottom:8px;font-weight:700;letter-spacing:0}
+.why li{display:flex;gap:14px;padding:14px 0;font-size:16.5px;line-height:23px}
+.why li::before{content:"";flex:none;width:6px;height:6px;margin-top:11px;border-radius:9999px;background:var(--edge)}
+.why li+li{border-top:1px solid var(--rule)}
+.said ul{font-family:var(--font-serif);font-style:italic;font-weight:700}
+@media (hover:hover){.why label:hover{background:var(--surface-soft)}}
+/* A browser without :has() shows every list beside its label. */
+@supports selector(:has(a)){
+  .why{grid-template-rows:repeat(8,auto) 1fr}
+  .why>div{grid-row:1/-1}
+  .why label:not(:has(:checked))+div{display:none}
+  .why label:has(:checked){background:var(--surface-lilac)}
+  .why label:has(:checked) b{background:none;color:var(--violet-pill)}
+  .why label:has(:focus-visible){outline:2px solid var(--focus-ring);outline-offset:2px}
+}
+
+.lib .ch-start{flex-direction:row;align-items:center;padding:40px 48px;border-radius:27px;background:linear-gradient(120deg,#fff3ef,var(--surface-lilac))}
+.ch-start div{flex:1;display:flex;flex-direction:column;gap:8px}
+.ch-start p{font-size:16px;line-height:25.6px;color:var(--ink-body)}
+.ch-start .liq-btn{box-sizing:border-box;width:300px}
+
+.ask{display:flex;flex-direction:column;gap:8px;padding:12px 24px 20px}
+.ask ol{counter-reset:q}
+.ask li{display:flex;gap:14px;padding:16px 0 14px;font-size:16px;line-height:25.6px}
+.ask li::before{counter-increment:q;content:counter(q);flex:none;display:grid;place-items:center;width:28px;height:28px;margin-top:-2px;border-radius:9999px;background:var(--surface-lilac);font-size:12px;line-height:19.2px;font-weight:800;color:var(--violet-pill)}
+.ask li+li{border-top:1px solid var(--rule)}
+.ask>a{margin:4px 0 -4px}
+
+/* ---------- the glossary's list ---------- */
+.lib .gloss{gap:24px;scroll-margin-top:30px}
+.gloss :is(h1,h2){margin-bottom:-18px}
+.gloss p{max-width:640px;font-size:14px;line-height:22.4px;color:var(--ink-body)}
+.gloss p b{color:var(--ink)}
+.find{position:relative;display:flex}
+html:not(.js) .find{display:none}
+.find svg{position:absolute;left:18px;top:19px;color:var(--ink-muted)}
+.find input{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;height:56px;padding:0 20px 0 48px;border:1px solid var(--edge);border-radius:9999px;background:var(--surface);font:400 16px/25.6px var(--font-sans);color:var(--ink);text-overflow:ellipsis}
+.find input:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.letters{padding:8px 24px}
+.letters>div{display:flex;gap:16px;padding:16px 0}
+.letters>div:not(:has(li:not([hidden]))){display:none}
+.letters>div>span{flex:none;width:32px;font-family:var(--font-serif);font-size:26px;line-height:36px;color:var(--violet)}
+.letters ul{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:8px}
+.letters a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:9999px;font-size:14px;line-height:22.4px;font-weight:500;color:var(--ink);text-decoration:none}
+.letters p:not(:empty){padding:16px 0}
+.nb{white-space:nowrap}
+
+/* ---------- a term ---------- */
+.lib .term{display:block;max-width:1024px;padding:64px var(--g);color:#4b5563}
+.back{display:inline-flex;align-items:center;gap:8px;margin:-4px 0;padding:4px 0;font-size:12px;font-weight:600;letter-spacing:.3px;color:#6b7280;text-decoration:none}
+.lib .term h1{max-width:none;margin-top:48px;font-size:60px;line-height:1.1;font-weight:500;letter-spacing:-1.5px;color:#111827;overflow-wrap:break-word;text-wrap:wrap}
+.pills{display:flex;flex-wrap:wrap;gap:12px}
+.lib .pills{margin-top:24px}
+.pills li{display:flex;align-items:center;gap:6px;padding:5px 13px;border:1px solid rgba(0,0,0,.1);border-radius:9999px;background:rgba(0,0,0,.05);font-size:12px;line-height:16px;font-weight:600}
+.pills .kind{border-color:rgba(254,104,57,.2);background:rgba(254,104,57,.1);font-weight:700;color:#c2410c}
+.pills .care{border-color:rgba(16,185,129,.25);background:rgba(16,185,129,.1);color:#047857}
+.lib .def{margin-top:48px;font-family:var(--font-serif);font-size:30px;line-height:1.4;color:rgba(17,24,39,.9)}
+.lib .src{margin-top:16px;font-size:13px;line-height:20px}
+.cols{display:flex;gap:48px;margin-top:48px}
+.cols>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:64px}
+.cols section{display:flex;flex-direction:column;gap:24px}
+.lib .term h2{display:flex;align-items:center;gap:12px;font-size:20px;line-height:28px;letter-spacing:0;color:#111827}
+.cols section>div,.eg{display:flex;flex-direction:column;gap:16px;font-size:16px;line-height:24px}
+.eg li{display:flex;gap:16px;padding:17px;border:1px solid rgba(0,0,0,.04);border-radius:12px;background:rgba(0,0,0,.04);font-weight:300}
+.eg svg{flex:none;margin-top:4px}
+.lib .myths h2{margin-bottom:-16px;color:#be123c}
+.myths>p{font-size:13px;font-weight:500;color:var(--ink-muted)}
+.myths>div{padding:32px;border-radius:16px;background:rgba(167,139,250,.1)}
+.myths :is(summary,details p){font-size:14px;line-height:20px}
+.myths summary{display:flex;gap:12px;margin:-8px 0;padding:8px 0;list-style:none;cursor:pointer}
+.myths summary::-webkit-details-marker{display:none}
+.myths summary>span{flex:none;display:grid;place-items:center;width:16px;height:16px;margin-top:2px;border-radius:9999px;background:rgba(225,29,72,.12)}
+.myths summary b{flex:1;min-width:0;color:rgba(0,0,0,.7)}
+.myths summary b span,.myths details p{color:rgba(0,0,0,.6)}
+.myths summary>svg{flex:none;color:#6b7280}
+.myths details p{position:relative;padding:4px 0 0 28px;font-weight:300}
+.myths details p b{font-weight:500}
+.side{flex:none;width:267px}
+.lib .side h2{margin-bottom:16px;font-size:14px;line-height:normal;font-weight:600}
+.lib .side ul+h2{margin-top:32px}
+.side ul{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
+.rel a{display:block;padding:9px 13px;border:1px solid rgba(0,0,0,.05);border-radius:8px;background:rgba(0,0,0,.05);color:#4b5563;text-decoration:none}
+.tags{color:#c2410c}
+.end{display:flex;flex-direction:column;align-items:center;gap:32px;margin-top:64px;padding-top:40px;border-top:1px solid rgba(0,0,0,.1);text-align:center}
+.end p{font-family:var(--font-serif);font-size:18px;font-style:italic;color:#6b7280}
+.end a{margin:-4px 0;padding:4px 0;font-size:14px;font-weight:700;color:#111827}
+
+/* ---------- narrower ---------- */
+@media (max-width:900px){
+  .lib{--g:24px}
+  .lib .ch-start{flex-direction:column;align-items:stretch}
+  .lib .ch-start .liq-btn{width:auto}
+  .cols{flex-direction:column}
+  .side{width:auto}
+}
+@media (max-width:720px){
+  .lib{--g:20px}
+  .lib main{padding:24px 16px 56px;gap:40px}
+  .lib h1{font-size:34px;line-height:1.3}
+  .lib h2{font-size:24px;line-height:28.8px}
+  .crumbs{margin-bottom:-24px}
+  .lib :is(.ch-hero,.ch-start){padding:24px 20px}
+  .ch-hero p{font-size:16px;line-height:25.6px}
+  .ch-hero .liq-btn{align-self:stretch}
+  .rows>div{flex-direction:column}
+  .rows h3{width:auto}
+  .why{display:flex;flex-wrap:wrap;gap:8px;padding:20px}
+  .why label{box-sizing:border-box;flex:none;gap:2.8px;margin:0;padding:0 14px;min-height:40px;border:1px solid var(--line);border-radius:9999px;background:var(--surface);white-space:nowrap}
+  .why label :is(span,b){all:unset;font-size:14px;line-height:22.4px;font-weight:500}
+  .why label i{display:none}
+  .why label b{color:var(--ink-muted)}
+  .why label:has(:checked){border-color:var(--violet);color:var(--violet-pill)}
+  .why label:has(:checked) span{font-weight:700}
+  .why label:has(:checked) b{color:var(--ink-muted)}
+  .why>div{order:1;flex:0 0 100%;margin-top:12px;padding:0}
+  .why li{font-size:16px;line-height:25.6px}
+  .said ul{font-weight:400}
+  .letters{padding:8px 20px}
+  .lib .term{padding:40px var(--g) 56px}
+  .lib .term h1{margin-top:32px;font-size:36px}
+  .lib .def{margin-top:32px;font-size:24px}
+  .myths>div{padding:24px}
+}

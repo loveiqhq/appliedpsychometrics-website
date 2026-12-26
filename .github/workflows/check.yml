@@ -28,6 +28,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ hashFiles('tools/package-lock.json') }}
       - run: npx playwright install --with-deps chromium webkit firefox
+      - run: node --test
       - run: node check.mjs
       - run: node devices.mjs
       - run: node banner.mjs

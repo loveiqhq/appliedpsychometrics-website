@@ -13,7 +13,8 @@
 // 4. accessibility: axe-core, WCAG 2.2 AA plus best practices
 // 5. the Libido test's pages: a pick on the landing page's sample question reaches no recorder, campaign
 //    tags (or the site that sent the visit) go along to the test, everything shows without JavaScript,
-//    and the methodology page's list at the side marks the section being read
+//    and the methodology page's list at the side marks the section being read; a challenge page sends its
+//    own name along as the campaign, and the glossary's search finds a term by its words
 // 6. consent: the real cookie banner shows and passes axe, nothing loads before a choice, GA4,
 //    PostHog and Clarity send after "Accept all" and on the next page, Clarity sets no advertising
 //    cookies, withdrawing removes its cookies, and nothing loads after "Reject all"
@@ -24,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { AxeBuilder } from '@axe-core/playwright';
 import * as pw from 'playwright';
 import { revealAll } from './layout.mjs';
+import { SAMPLES } from './library.mjs';
 import { relay, serve } from './serve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -44,7 +46,7 @@ const check = (ok, msg) => {
 };
 // The Libido test itself, answered by loveiq's app on the same address, not by this repo.
 const APP = ['/libido-blueprint'];
-const PAGES = ['/', '/libido-test', '/libido-test/methodology', '/manifesto', '/imprint', '/privacy', '/cookie-settings', '/terms', '/terms-of-use', '/subscription-terms', '/disclaimer'];
+const PAGES = ['/', '/libido-test', '/libido-test/methodology', '/manifesto', '/imprint', '/privacy', '/cookie-settings', '/terms', '/terms-of-use', '/subscription-terms', '/disclaimer', ...SAMPLES];
 // CookieYes draws its banner only on the registered domain, and a banner over the page would hide
 // what sections 2-4 look at, so they get an empty stand-in. Section 6 uses the real banner.
 const noBanner = (target) => target.route('https://cdn-cookieyes.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
@@ -326,6 +328,23 @@ for (const name of browsers) {
     const starts = await page.evaluate(() => [...document.querySelectorAll('[data-ph-capture-attribute-place]')].map((a) => a.pathname + a.search));
     check(!wrong.length, `${name} /libido-test/methodology: the list marks the section being read${wrong.length ? ', but not: ' + wrong.join(', ') : ''}`);
     check(starts.length === 3 && starts.every((h) => h === '/libido-blueprint?utm_campaign=x'), `${name} /libido-test/methodology: the campaign's tags go along to the test`);
+    await page.close();
+  }
+
+  if (SAMPLES.length) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await noBanner(page);
+    await page.goto(base + SAMPLES[0], { waitUntil: 'load', referer: 'https://www.example.org/page?q=words' });
+    const starts = await page.evaluate(() => [...document.querySelectorAll('[data-ph-capture-attribute-place]')].map((a) => a.search));
+    const tags = `?utm_source=example.org&utm_medium=referral&utm_campaign=${SAMPLES[0].slice(1).replace('/', '.')}`;
+    check(starts.length === 5 && starts.every((s) => s === tags), `${name} ${SAMPLES[0]}: a visit without a source names the page too (${starts[0]})`);
+    const found = {};
+    for (const words of ['', 'desire', 'undefined']) {
+      await page.fill('.find input', words);
+      found[words] = await page.locator('.letters li').filter({ visible: true }).count();
+    }
+    const none = await page.locator('.letters p').innerText();
+    check(found[''] > found.desire && found.desire > 0 && found.undefined === 0 && none, `${name} ${SAMPLES[0]}: the glossary's search (${JSON.stringify(found)}, "${none}")`);
     await page.close();
   }
 
