@@ -22,7 +22,7 @@
 .lib .ch-hero{padding:48px 56px;border-radius:27px;background:linear-gradient(120deg,#fff0eb 0%,var(--surface-lilac) 55%,#f2effa 100%)}
 .ch-hero h1 span{display:block;color:var(--violet)}
 .ch-hero p{max-width:720px;font-size:16.5px;line-height:23px;color:var(--ink-body)}
-.ch-hero .liq-btn{align-self:flex-start}
+.ch-hero .liq-btn{align-self:flex-start;padding-block:16px}
 
 .rows{padding:8px 24px}
 .rows>div{display:flex;gap:8px 32px;padding:20px 0}
@@ -148,7 +148,7 @@ html:not(.js) .find{display:none}
   .crumbs{margin-bottom:-24px}
   .lib :is(.ch-hero,.ch-start){padding:24px 20px}
   .ch-hero p{font-size:16px;line-height:25.6px}
-  .ch-hero .liq-btn{align-self:stretch}
+  .ch-hero .liq-btn{align-self:stretch;padding-block:14px}
   .rows>div{flex-direction:column}
   .rows h3{width:auto}
   .why{display:flex;flex-wrap:wrap;gap:8px;padding:20px}
