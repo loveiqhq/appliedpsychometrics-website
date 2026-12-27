@@ -1,8 +1,9 @@
 // The cookie banner and the settings it links to, on every device profile devices.mjs uses, on the
 // page the Libido test's ads lead to.
-// A visitor must be able to read and answer both everywhere: the banner's two answers are on screen
-// from the start, every other button and switch once scrolled into view; each is at least 24px, and
-// clear of the others in its own row. Nothing may scroll the page sideways or spill out of its box.
+// A visitor must be able to read and answer both everywhere: the banner's words and its two answers are
+// on screen from the start (on a cover screen under 320px high the words scroll), every other button and
+// switch once scrolled into view; each is at least 24px, and clear of the others in its own row. Nothing
+// may scroll the page sideways or spill out of its box.
 // The banner leaves every link of the open menu free. Then its "Settings" is tapped, and "Reject
 // optional" there, which must save the choice.
 // Exits non-zero on any problem.
@@ -46,7 +47,11 @@ const inspect = (rootSel) => {
     const r = el.getBoundingClientRect();
     return [r.top + 3, r.bottom - 3].every((y) => el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
   };
-  if (rootSel === '.consent') out.push(...btns.filter((b) => !free(b)).map((b) => `"${b.textContent}" isn't in view`));
+  if (rootSel === '.consent') {
+    out.push(...btns.filter((b) => !free(b)).map((b) => `"${b.textContent}" isn't in view`));
+    const words = root.querySelector('.consent-ask').parentElement;
+    if (vh >= 320 && words.scrollHeight > words.clientHeight + 1) out.push(`its words are cut off (${words.clientHeight}px of ${words.scrollHeight}px)`);
+  }
   for (const b of btns) {
     b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     const r = b.getBoundingClientRect();

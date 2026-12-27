@@ -454,8 +454,9 @@ body:has(>.doc){display:flex;flex-direction:column;min-height:100vh}
 /* While the banner is up, its height is room at the page's end and below whatever the keyboard focuses. */
 html{scroll-padding-bottom:var(--consent-h,0px)}
 body{padding-bottom:var(--consent-h,0px)}
-/* On a short screen its words scroll, and both answers stay in view. */
-.consent{position:fixed;inset:auto 0 0;z-index:1000;box-sizing:border-box;display:flex;max-height:60vh;padding:20px 20px max(20px,env(safe-area-inset-bottom));background:var(--ink);color:#fff;box-shadow:0 -12px 32px rgba(22,16,33,.16)}
+/* 340px holds its words whole on a phone, held sideways too: nobody may miss what a yes means. The page
+   keeps 48px, so on a folded phone's cover screen they scroll. Both answers stay in view everywhere. */
+.consent{position:fixed;inset:auto 0 0;z-index:1000;box-sizing:border-box;display:flex;max-height:60vh;max-height:clamp(60vh,340px,100dvh - 48px);padding:20px 20px max(20px,env(safe-area-inset-bottom));background:var(--ink);color:#fff;box-shadow:0 -12px 32px rgba(22,16,33,.16)}
 .consent-in{flex:1;max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 .consent-in>:first-child{overflow-y:auto;margin:-4px;padding:4px}
 .consent p{margin:0;font-size:15px;line-height:1.625;color:rgba(255,255,255,.8)}
