@@ -164,7 +164,8 @@ and 390px. The differences:
 Google Analytics 4 (`G-9WSTCKKBYQ`, a property in LoveIQ's GA account), PostHog (its own
 project, 289778, in LoveIQ's EU organisation) and Microsoft Clarity (project `ysm6zkc9yr` in LoveIQ's
 Clarity account) run only after a visitor accepts analytics cookies in our cookie banner. Before
-that the site loads none of them and stores nothing. The pages about the Libido test (`/libido-test…`,
+that the site loads none of them and stores nothing. (The Libido test asks for PostHog itself, before its
+first question, so there it runs after a no too.) The pages about the Libido test (`/libido-test…`,
 `/challenges/…`, `/glossary…`) send PostHog's part to LoveIQ's project, 244778, as the test itself
 does: a visit from there to the report is one visitor and one recording.
 
