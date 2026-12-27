@@ -28,9 +28,11 @@
     load('https://www.googletagmanager.com/gtag/js?id=G-9WSTCKKBYQ');
     // PostHog EU, set up as on LoveIQ. It talks to PostHog directly because LoveIQ's
     // same-domain relay needs Next.js: here Vercel's trailing-slash redirect would bounce
-    // every capture request, which ends in a slash.
+    // every capture request, which ends in a slash. The pages about the Libido test send to LoveIQ's
+    // project, as the test itself does, so PostHog shows a visit from there to the report as one.
+    var libido = /^\/(libido-test|challenges|glossary)\b/.test(w.location.pathname);
     load('https://eu-assets.i.posthog.com/static/array.js', function () {
-      w.posthog.init('phc_ogCDyxQnZsX2zGg57oNSJCBSuXAbzauJvrFCkqoDPBgJ', {
+      w.posthog.init(libido ? 'phc_B8z78Nhg8xYipys4bKMDhcFcayiCN2FQM8LtBXg8ENvT' : 'phc_ogCDyxQnZsX2zGg57oNSJCBSuXAbzauJvrFCkqoDPBgJ', {
         api_host: 'https://eu.i.posthog.com',
         defaults: '2026-01-30',
         capture_exceptions: true,
@@ -38,6 +40,14 @@
         // The site has no subdomains; without this PostHog probes for its cookie domain by
         // setting a cookie on .org, which Firefox rejects with a console error.
         cross_subdomain_cookie: false,
+        // The privacy policy says that typed words stay hidden, whatever the project's settings say.
+        session_recording: { maskAllInputs: true, recordBody: false },
+        // The site uses none, and before_send doesn't see these requests, with the visitor's id in them.
+        advanced_disable_feature_flags: true,
+        // LoveIQ's project filters by it.
+        loaded: function (ph) {
+          ph.register({ deploy_env: 'production' });
+        },
         before_send: function (event) {
           return allowed() ? event : null;
         },

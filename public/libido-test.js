@@ -19,10 +19,10 @@
     });
   }
 
-  // The sample question. Which dot someone picks says something about their sex life, so nobody records
-  // it: the question is masked for PostHog and Clarity, and whatever happens on it, bar its button, ends
-  // here. Both would send where a tap, the pointer or a scroll was, and listen after us. These are the
-  // events they and GA4 listen for (25 Dec 2026).
+  // The sample question. Which dot someone picks says something about their sex life, so only PostHog gets
+  // it, as it gets the test's own answers: by name, below. The question is masked for Clarity, and whatever
+  // happens on it, bar its button, ends here: Clarity and GA4 would send where a tap, the pointer or a
+  // scroll was, and listen after us. These are the events they and PostHog listen for (25 Dec 2026).
   const seen =
     'click auxclick dblclick contextmenu mousedown mouseup mousemove mouseout wheel pointerdown pointerup pointermove pointercancel touchstart touchmove touchend touchcancel dragstart drag focus blur keydown input change copy cut';
   for (const type of seen.split(' ')) {
@@ -31,7 +31,15 @@
       (e) => {
         if (!(e.target instanceof Element) || !e.target.closest('.try') || e.target.closest('.cta')) return;
         e.stopImmediatePropagation();
-        if (type === 'change') document.querySelector('.try .cta span').textContent = 'Continue free test';
+        if (type !== 'change') return;
+        document.querySelector('.try .cta span').textContent = 'Continue free test';
+        const ph = window.posthog;
+        // After the test PostHog knows this browser by its reader's email, and this may be their partner.
+        if (ph?.get_property('$user_state') === 'identified') {
+          ph.reset();
+          ph.register({ deploy_env: 'production' }); // as in analytics.js: a reset drops it
+        }
+        ph?.capture('libido_test_sample', { value: [...document.querySelectorAll('.try input')].indexOf(e.target) + 1 });
       },
       { capture: true, passive: true }
     );

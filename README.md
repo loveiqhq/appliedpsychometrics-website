@@ -93,8 +93,8 @@ some of its claims don't hold for the test. The differences:
   itself, as on the board, and a press holds it still.
 - The struck-out lines keep a grey that is dark enough to read (the board fades them to 2.9:1).
 - The header stays in view at every width and folds into the menu at 900px and narrower.
-- The sample question is a warm-up. Its pick is neither stored nor sent, and `libido-test.js` keeps
-  every event on it from Google Analytics, PostHog and Clarity.
+- The sample question is a warm-up. After a yes its pick goes to PostHog, by name. `libido-test.js` keeps
+  every other event on it from all three tools: Google Analytics and Clarity never learn the pick.
 
 `robots.txt` keeps crawlers out of `/libido-blueprint/`, where a report's link is its reader's only
 key. Google and Bing may open those pages to read their `noindex`.
@@ -165,17 +165,20 @@ and 390px. The differences:
 ## Analytics and consent
 
 Google Analytics 4 (`G-9WSTCKKBYQ`, a property in LoveIQ's GA account), PostHog (its own
-project in LoveIQ's EU organisation) and Microsoft Clarity (project `ysm6zkc9yr` in LoveIQ's
+project, 289778, in LoveIQ's EU organisation) and Microsoft Clarity (project `ysm6zkc9yr` in LoveIQ's
 Clarity account) run only after a visitor accepts analytics cookies in our cookie banner. Before
-that the site loads none of them and stores nothing.
+that the site loads none of them and stores nothing. The pages about the Libido test (`/libido-test…`,
+`/challenges/…`, `/glossary…`) send PostHog's part to LoveIQ's project, 244778, as the test itself
+does: a visit from there to the report is one visitor and one recording.
 
 - `public/consent.js` draws the banner until the visitor has answered, on every page but
   `/cookie-settings`, whose switches it runs. The answer is kept for up to a year (a browser may drop
   it sooner, and the banner asks again) in the cookie `cookieyes-consent`, in the format of
-  CookieYes, whose banner this site had before: answers given to it still count, a yes it stored
-  before anyone gave one (`action:no`) doesn't. The Libido Blueprint's pages are loveiq's app on this
-  same address; they read and write the same cookie, so change its format only in both. A browser that
-  blocks cookies isn't asked: it couldn't keep the answer.
+  CookieYes, whose banner this site had before, plus `answers:yes` after a yes. A yes without it doesn't
+  count and is asked for once more: CookieYes never said that PostHog records the Libido test's answers.
+  A no given to it still counts. The Libido Blueprint's pages are loveiq's app on this same address; they
+  read and write the same cookie, so change its format only in both. A browser that blocks cookies isn't
+  asked: it couldn't keep the answer.
 - Every answer is also sent to `/api/consent`, a route of that app, which keeps the record that
   proves it (`cookie_consent_log`: the cookie's random ID, the choice, the banner's version, the
   time, the country, the first part of the address, no IP address). A new wording or a new choice
@@ -193,8 +196,10 @@ that the site loads none of them and stores nothing.
   visitors from everywhere else.
 - The start buttons on the Libido test's pages send Google Analytics one named event,
   `libido_test_click`, with the button's `place`. PostHog records the same clicks by itself, with the
-  same `place`. The buttons' links also carry the visit's campaign tags to the test or, without a
-  source, the name of the site that sent it: AP-Analytics counts the test's visits by them.
+  same `place`, and which dot of the sample question was picked (`libido_test_sample`), which Google and
+  Clarity never get. In a browser where someone finished the test, that pick starts a new visitor. The
+  buttons' links also carry the visit's campaign tags to the test or, without a source, the name of the
+  site that sent it: AP-Analytics counts the test's visits by them.
 - PostHog talks to `eu.i.posthog.com` directly. LoveIQ sends it through its own domain, but here
   the site's trailing-slash redirect would bounce every capture request, which ends in a slash.
 - Their hosts are in the Content-Security-Policy (`vercel.json` and `sites-stack.ts`; Clarity:
@@ -229,7 +234,7 @@ The consent checks run on the real domain; a local run serves `public/` under
 nothing loads or is stored before a choice or on the staging copy, and that GA4, PostHog and Clarity send after "Accept
 all" and on the next page. They also check that a withdrawal stops all three and removes what they
 stored, that nothing loads after "Reject all", that every open tab follows an answer, that each is
-recorded once as given, and that one given to CookieYes still counts. Data requests are aborted, so a
+recorded once as given, and that a no given to CookieYes still counts and a yes doesn't. Data requests are aborted, so a
 check never records a visit. PostHog ignores automated browsers, so the check tells the page it is not one. Both scripts
 answer `/api/consent` themselves, so a run adds nothing to our record.
 

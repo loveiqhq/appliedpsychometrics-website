@@ -1,11 +1,12 @@
 // Our cookie banner, and the switches on /cookie-settings. Before it, the site had CookieYes's.
 // One question: may Google Analytics, PostHog and Microsoft Clarity run? analytics.js starts them after a
 // yes, never before. The answer is kept for up to a year in the cookie cookieyes-consent, in CookieYes's name
-// and format: an earlier answer still counts, and the Libido Blueprint's pages (loveiq's app, on this same
-// address) read and write the same one. That app's /api/consent keeps the record that proves the answer.
+// and format, plus `answers:yes` after a yes: we say that PostHog records the Libido test's answers, CookieYes
+// didn't, so a yes to it is asked for once more. The test's pages (loveiq's app, on this same address) read
+// and write the same cookie. That app's /api/consent keeps the record that proves the answer.
 {
   // What the visitor was asked, kept with every answer. A new one whenever the words or the choices change.
-  const VERSION = '2026-12-26.ap-site';
+  const VERSION = '2026-12-27.ap-site';
   const SECURE = location.protocol === 'https:' ? '; Secure' : '';
   // What the tools keep on the device, and the Libido Blueprint's own analytics: the app's list
   // (loveiq's shared/consent/browser.ts).
@@ -19,8 +20,8 @@
     }
   };
   const says = (field) => stored().split(',').includes(`${field}:yes`);
-  // Only an answer counts: CookieYes could store a yes before anyone gave one (action:no).
-  const allowed = () => says('action') && says('analytics');
+  const allowed = () => says('analytics') && says('answers');
+  const answered = () => says('action') && allowed() === says('analytics');
   window.liqConsent = { analytics: allowed };
 
   const banner = document.createElement('div');
@@ -28,7 +29,7 @@
   banner.setAttribute('role', 'region');
   banner.setAttribute('aria-label', 'Cookie choices');
   banner.innerHTML = `<div class="consent-in">
-<div><p class="consent-ask">Can we use cookies?</p><p>With your yes, Google Analytics, PostHog and Microsoft Clarity show us how people use this site. Without it, none of them loads. Choose in <a href="/cookie-settings">Settings</a>, or read our <a href="/privacy#cookies">Privacy policy</a>.</p></div>
+<div><p class="consent-ask">Can we use cookies?</p><p>Only with your yes do Google Analytics, PostHog and Microsoft Clarity show us how people use this site. In our libido test, PostHog also records your report and the answers you tap, including those about your sex life and mood. It links them to your email address. See <a href="/cookie-settings">Settings</a> or our <a href="/privacy#cookies">Privacy policy</a>.</p></div>
 <div class="consent-acts"><button type="button" data-consent="accept_all">Accept all</button><button type="button" data-consent="reject_all">Reject all</button></div>
 </div>`;
 
@@ -38,10 +39,10 @@
   let seen;
   const show = () => {
     seen = stored();
-    if (says('action')) banner.remove();
+    if (answered()) banner.remove();
     if (!box) return;
     box.checked = allowed();
-    line.textContent = says('action')
+    line.textContent = answered()
       ? `Saved: analytics is ${box.checked ? 'on' : 'off'}.`
       : 'You haven’t chosen yet, so analytics is off.';
   };
@@ -60,13 +61,13 @@
   const save = (choice, analytics) => {
     const id = stored().match(/(?:^|,)consentid:([\w+/-]{16,64})(?:,|$)/)?.[1] ?? btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
     const yes = analytics ? 'yes' : 'no';
-    document.cookie = `cookieyes-consent=consentid:${id},consent:${yes},action:yes,necessary:yes,functional:no,analytics:${yes},performance:no,advertisement:no,other:no; max-age=31536000; path=/; SameSite=Strict${SECURE}`;
+    document.cookie = `cookieyes-consent=consentid:${id},consent:${yes},action:yes,necessary:yes,functional:no,analytics:${yes},performance:no,advertisement:no,other:no${analytics ? ',answers:yes' : ''}; max-age=31536000; path=/; SameSite=Strict${SECURE}`;
     banner.remove();
     if (!analytics) clear();
     show();
     // No record of an answer the browser didn't keep (the tools never start there), nor of the team's own
     // checks (the probe cookie).
-    if (says('action') && !document.cookie.includes('loveiq_probe=1')) {
+    if (answered() && !document.cookie.includes('loveiq_probe=1')) {
       fetch('/api/consent', {
         method: 'POST',
         keepalive: true, // a withdrawal reloads the page
@@ -83,7 +84,7 @@
   });
 
   // Where cookies are blocked the tools can't start, and every page would ask again.
-  if (!box && !says('action') && navigator.cookieEnabled) document.body.prepend(banner);
+  if (!box && !answered() && navigator.cookieEnabled) document.body.prepend(banner);
   // The banner's height: room at the page's end (site.css), so it hides nothing for good. 0 once it is gone.
   new ResizeObserver(() => document.documentElement.style.setProperty('--consent-h', `${banner.offsetHeight}px`)).observe(banner);
   show();

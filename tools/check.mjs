@@ -11,7 +11,7 @@
 // 3. motion: one-shot animations wait until scrolled into view, reduced motion shows every final
 //    state, the page still animates without JavaScript, hover states apply, the phone menu opens
 // 4. accessibility: axe-core, WCAG 2.2 AA plus best practices
-// 5. the Libido test's pages: a pick on the landing page's sample question reaches no recorder, campaign
+// 5. the Libido test's pages: a pick on the landing page's sample question reaches PostHog alone, campaign
 //    tags (or the site that sent the visit) go along to the test, everything shows without JavaScript,
 //    and the methodology page's list at the side marks the section being read; a challenge page sends its
 //    own name along as the campaign, and the glossary's search finds a term by its words
@@ -20,8 +20,8 @@
 //    sets no advertising cookies; nothing loads after "Reject all", which removes what the tools left and
 //    keeps the Libido test's saved answers; the settings change either answer, a withdrawal ends the tools
 //    and what they stored; another open tab follows; every answer is recorded once, as given, a team
-//    check's never, nor one the browser didn't keep; an answer to CookieYes, the banner before ours, still
-//    counts, a yes it stored before anyone gave one doesn't; a yes on a copy of the site starts nothing
+//    check's never, nor one the browser didn't keep; a no to CookieYes, the banner before ours, still counts,
+//    a yes doesn't; a yes on a copy of the site starts nothing
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -279,6 +279,16 @@ for (const name of browsers) {
     // whatever arrives there from the question, they could send.
     await page.addInitScript(() => {
       window.heard = [];
+      window.sent = [];
+      // Someone finished the test in this browser before.
+      let known = 'identified';
+      window.posthog = {
+        capture: (...event) => window.sent.push(event),
+        get_property: () => known,
+        reset: () => window.sent.push([(known = 'anonymous')]),
+        register: (label) => window.sent.push([label]),
+      };
+      window.gtag = (...event) => window.sent.push(event);
       const types =
         'click auxclick dblclick contextmenu mousedown mouseup mousemove wheel pointerdown pointermove pointerup pointercancel touchstart touchmove touchend touchcancel drag focus blur keydown input change copy cut';
       for (const type of types.split(' ')) document.addEventListener(type, (e) => e.target.closest?.('.dots, .q') && window.heard.push(type), true);
@@ -291,11 +301,13 @@ for (const name of browsers) {
     await dot.press('ArrowLeft');
     const r = await page.evaluate(() => ({
       heard: [...new Set(window.heard)],
+      sent: window.sent.map((event) => JSON.stringify(event)).join(' '),
       picked: [...document.querySelectorAll('.dots input')].findIndex((d) => d.checked),
       button: document.querySelector('.try .cta').textContent.trim(),
       starts: [...document.querySelectorAll('[data-ph-capture-attribute-place]')].map((a) => a.pathname + a.search),
     }));
-    check(!r.heard.length && r.picked === 4 && r.button === 'Continue free test', `${name} /libido-test: a pick on the sample question reaches no recorder (${JSON.stringify(r)})`);
+    const picks = '["anonymous"] [{"deploy_env":"production"}] ["libido_test_sample",{"value":6}] ["libido_test_sample",{"value":5}]';
+    check(!r.heard.length && r.sent === picks && r.picked === 4 && r.button === 'Continue free test', `${name} /libido-test: a pick on the sample question reaches PostHog alone, by name, as a new visitor's (${JSON.stringify(r)})`);
     check(r.starts.length === 6 && r.starts.every((h) => h === '/libido-blueprint?utm_campaign=x'), `${name} /libido-test: the campaign's tags go along to the test`);
     // A visit from another site: only one without a source of its own is named after it.
     const sent = [];
@@ -354,6 +366,9 @@ for (const name of browsers) {
   // Clarity's and our own record's answered here, so a check never records a visit or an answer. PostHog
   // ignores automated browsers, so the page is told it is not one.
   const EARLIER = 'consentid:Q0hFQ0tDSEVDS0NIRUNLQ0hFQ0tDSEVDS0NIRUNLQ0g,consent:yes,action:yes,necessary:yes,functional:yes,analytics:yes,performance:yes,advertisement:yes';
+  const OURS = `${EARLIER},answers:yes`;
+  // The site's own PostHog project, and LoveIQ's, where the Libido test and the pages about it send.
+  const PROJECTS = fs.readFileSync(path.join(ROOT, 'public/analytics.js'), 'utf8').match(/phc_\w+/g);
   for (const [visit, width] of [['accept', 1440], ['reject', 390], ['earlier', 1440]]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, ...(name === 'chromium' && { userAgent: CHROME_UA }) });
     await ctx.addInitScript(() => {
@@ -413,7 +428,7 @@ for (const name of browsers) {
       id ??= r?.consentId;
       const yes = analytics ? 'yes' : 'no';
       const right = r?.choice === choice && r.analytics === analytics && !r.functional && !r.advertisement && r.path === where && r.version.endsWith('.ap-site');
-      return right && !more.length && r.consentId === id && cookie === `consentid:${id},consent:${yes},action:yes,necessary:yes,functional:no,analytics:${yes},performance:no,advertisement:no,other:no` ? true : JSON.stringify([r, more.length, cookie]);
+      return right && !more.length && r.consentId === id && cookie === `consentid:${id},consent:${yes},action:yes,necessary:yes,functional:no,analytics:${yes},performance:no,advertisement:no,other:no${analytics ? ',answers:yes' : ''}` ? true : JSON.stringify([r, more.length, cookie]);
     };
     const settings = async (tab = page) => tab.locator('.choices').evaluate((el) => `${el.querySelector('[name="analytics"]').checked} "${el.querySelector('[role="status"]').textContent}"`);
 
@@ -421,17 +436,20 @@ for (const name of browsers) {
       const COPY = 'https://staging.appliedpsychometrics.org';
       await relay(ctx, COPY, base);
       const give = (value, url) => ctx.addCookies([{ name: 'cookieyes-consent', value, url, sameSite: 'Strict', secure: true }]);
-      await give(EARLIER.replace('action:yes', 'action:no'), SITE);
+      await give(EARLIER, SITE);
       await page.goto(SITE + '/', { waitUntil: 'load' });
       await page.waitForTimeout(3000);
-      check(!tracked.length && !(await loaded()).length && (await banner.count()) === 1, `${name} consent: a yes that nobody gave starts nothing, and the banner asks (${(await loaded()).join(', ') || 'no tool'})`);
-      await give(EARLIER, COPY);
+      check(!tracked.length && !(await loaded()).length && (await banner.count()) === 1, `${name} consent: a yes to CookieYes starts nothing, and the banner asks (${(await loaded()).join(', ') || 'no tool'})`);
+      await give(EARLIER.replaceAll(':yes', ':no').replace('action:no', 'action:yes'), SITE);
+      await page.reload({ waitUntil: 'load' });
+      check(!(await banner.count()), `${name} consent: after a no to CookieYes no page asks again`);
+      await give(OURS, COPY);
       await page.goto(COPY + '/', { waitUntil: 'load' });
       await page.waitForTimeout(3000);
       check(!tracked.length && !(await loaded()).length, `${name} consent: a yes on a copy of the site starts nothing (${(await loaded()).join(', ') || 'no tool'})`);
-      await give(EARLIER, SITE);
+      await give(OURS, SITE);
       await page.goto(SITE + '/', { waitUntil: 'load' });
-      check((await until(running)) && !(await banner.count()) && !records.length, `${name} consent: an answer given to CookieYes still counts, without a new banner`);
+      check((await until(running)) && !(await banner.count()) && !records.length, `${name} consent: a yes given in the Libido test counts here too`);
       await ctx.addCookies([{ name: 'loveiq_probe', value: '1', url: SITE }]);
       await page.goto(SITE + '/cookie-settings', { waitUntil: 'load' });
       await page.locator('.choices [data-consent="reject_all"]').click();
@@ -474,7 +492,7 @@ for (const name of browsers) {
     // Another tab, opened before the answer; and, before a no, what an earlier yes would have left and
     // the Libido test's saved answers.
     const tab = await ctx.newPage();
-    await tab.goto(SITE + (visit === 'reject' ? '/cookie-settings' : '/manifesto'), { waitUntil: 'load' });
+    await tab.goto(SITE + (visit === 'reject' ? '/cookie-settings' : '/libido-test'), { waitUntil: 'load' });
     if (visit === 'reject') check(!(await tab.locator('.consent').count()) && (await settings(tab)) === 'false "You haven’t chosen yet, so analytics is off."', `${name} consent: the settings ask without the banner (${await settings(tab)})`);
     const tabSeen = () => tab.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
     // A second window beside the first was never hidden: coming back to it is a focus.
@@ -500,6 +518,9 @@ for (const name of browsers) {
 
     if (visit === 'accept') {
       check(await until(all), `${name} consent: GA4, PostHog and Clarity send after "Accept all"`);
+      const cookies = async () => (await ctx.cookies(SITE)).map((c) => c.name).filter((c) => /^ph_/.test(c)).sort().join();
+      const both = PROJECTS.map((project) => `ph_${project}_posthog`).sort().join();
+      check(PROJECTS.length === 2 && (await until(async () => (await cookies()) === both)), `${name} consent: PostHog keeps the pages about the Libido test with the test, and the rest apart (${await cookies()})`);
       await page.reload({ waitUntil: 'load' });
       check(await until(running), `${name} consent: the choice holds on the next page`);
       // _clsk is written only once an upload has succeeded, and the checks abort uploads.
