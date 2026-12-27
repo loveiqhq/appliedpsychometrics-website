@@ -43,7 +43,7 @@ async function worker() {
     if (type === 'firefox') delete options.isMobile;
     const ctx = await browser.newContext({ ...options, reducedMotion: 'reduce' });
     // the page itself, without the cookie banner on top (banner.mjs checks that): already answered
-    await ctx.addCookies([{ name: 'cookieyes-consent', value: 'action:yes', url: base }]);
+    await ctx.addCookies([{ name: 'cookieyes-consent', value: 'action:yes,answers:no', url: base }]);
     const page = await ctx.newPage();
     const errors = [];
     // the missing page is meant to answer 404; its console note about that is expected

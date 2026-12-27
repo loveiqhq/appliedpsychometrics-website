@@ -167,17 +167,17 @@ and 390px. The differences:
 Google Analytics 4 (`G-9WSTCKKBYQ`, a property in LoveIQ's GA account), PostHog (its own
 project, 289778, in LoveIQ's EU organisation) and Microsoft Clarity (project `ysm6zkc9yr` in LoveIQ's
 Clarity account) run only after a visitor accepts analytics cookies in our cookie banner. Before
-that the site loads none of them and stores nothing. (The Libido test asks for PostHog itself, before its
-first question, so there it runs after a no too.) The pages about the Libido test (`/libido-test…`,
+that the site loads none of them and stores nothing. (In the Libido test and its report PostHog runs after a
+no too: the banner, the settings and the privacy page say so.) The pages about the Libido test (`/libido-test…`,
 `/challenges/…`, `/glossary…`) send PostHog's part to LoveIQ's project, 244778, as the test itself
 does: a visit from there to the report is one visitor and one recording.
 
 - `public/consent.js` draws the banner until the visitor has answered, on every page but
   `/cookie-settings`, whose switches it runs. The answer is kept for up to a year (a browser may drop
   it sooner, and the banner asks again) in the cookie `cookieyes-consent`, in the format of
-  CookieYes, whose banner this site had before, plus `answers:yes` after a yes. A yes without it doesn't
-  count and is asked for once more: CookieYes never said that PostHog records the Libido test's answers.
-  A no given to it still counts. The Libido Blueprint's pages are loveiq's app on this same address; they
+  CookieYes, whose banner this site had before, plus `answers:yes` or `answers:no`. An answer without it
+  doesn't count and is asked for once more: CookieYes never said that PostHog records the Libido test's
+  answers, after a no too. The Libido Blueprint's pages are loveiq's app on this same address; they
   read and write the same cookie, so change its format only in both. A browser that blocks cookies isn't
   asked: it couldn't keep the answer.
 - Every answer is also sent to `/api/consent`, a route of that app, which keeps the record that
@@ -235,7 +235,7 @@ The consent checks run on the real domain; a local run serves `public/` under
 nothing loads or is stored before a choice or on the staging copy, and that GA4, PostHog and Clarity send after "Accept
 all" and on the next page. They also check that a withdrawal stops all three and removes what they
 stored, that nothing loads after "Reject all", that every open tab follows an answer, that each is
-recorded once as given, and that a no given to CookieYes still counts and a yes doesn't. Data requests are aborted, so a
+recorded once as given, and that an answer given to CookieYes is asked for once more. Data requests are aborted, so a
 check never records a visit. PostHog ignores automated browsers, so the check tells the page it is not one. Both scripts
 answer `/api/consent` themselves, so a run adds nothing to our record.
 

@@ -1,13 +1,13 @@
 // Our cookie banner, and the switches on /cookie-settings. Before it, the site had CookieYes's.
 // One question: may Google Analytics, PostHog and Microsoft Clarity run? analytics.js starts them after a
 // yes, never before. The answer is kept for up to a year in the cookie cookieyes-consent, in CookieYes's name
-// and format, plus `answers:yes` after a yes: we say that PostHog records the Libido test's answers, CookieYes
-// didn't, so a yes to it is asked for once more. The test's pages (loveiq's app, on this same address) read
-// and write the same cookie. That app's /api/consent keeps the record that proves the answer. PostHog has a
-// yes of its own there, before the first question, so in the test and its report it runs after a no too.
+// and format, plus `answers:yes` or `answers:no`: we say that PostHog records the Libido test's answers, after a
+// no too, and CookieYes didn't, so whoever answered it is asked once more. The test's pages (loveiq's app, on
+// this same address) read and write the same cookie, and it is there that PostHog runs after a no. That app's
+// /api/consent keeps the record that proves the answer.
 {
   // What the visitor was asked, kept with every answer. A new one whenever the words or the choices change.
-  const VERSION = '2026-12-27.2.ap-site';
+  const VERSION = '2026-12-27.3.ap-site';
   const SECURE = location.protocol === 'https:' ? '; Secure' : '';
   // What the tools keep on the device, and the Libido Blueprint's own analytics: the app's list
   // (loveiq's shared/consent/browser.ts).
@@ -22,7 +22,7 @@
   };
   const says = (field) => stored().split(',').includes(`${field}:yes`);
   const allowed = () => says('analytics') && says('answers');
-  const answered = () => says('action') && allowed() === says('analytics');
+  const answered = () => says('action') && /,answers:(yes|no)(,|$)/.test(stored());
   window.liqConsent = { analytics: allowed };
 
   const banner = document.createElement('div');
@@ -30,7 +30,7 @@
   banner.setAttribute('role', 'region');
   banner.setAttribute('aria-label', 'Cookie choices');
   banner.innerHTML = `<div class="consent-in">
-<div><p class="consent-ask">Can we use cookies?</p><p>With your yes, Google Analytics, PostHog and Microsoft Clarity show us how people use this site. PostHog also records the answers you tap, even about your sex life and mood, with your email address. Our libido test asks for that itself, so a no here doesn’t stop it. See <a href="/cookie-settings">Settings</a> or our <a href="/privacy#cookies">Privacy policy</a>.</p></div>
+<div><p class="consent-ask">Can we use cookies?</p><p>With your yes, Google Analytics, PostHog and Microsoft Clarity show us how people use this site. PostHog also records the answers you tap, even about your sex life and mood, with your email address. In our libido test and its report, a no here doesn’t stop it. See <a href="/cookie-settings">Settings</a> or our <a href="/privacy#cookies">Privacy policy</a>.</p></div>
 <div class="consent-acts"><button type="button" data-consent="accept_all">Accept all</button><button type="button" data-consent="reject_all">Reject all</button></div>
 </div>`;
 
@@ -62,7 +62,7 @@
   const save = (choice, analytics) => {
     const id = stored().match(/(?:^|,)consentid:([\w+/-]{16,64})(?:,|$)/)?.[1] ?? btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
     const yes = analytics ? 'yes' : 'no';
-    document.cookie = `cookieyes-consent=consentid:${id},consent:${yes},action:yes,necessary:yes,functional:no,analytics:${yes},performance:no,advertisement:no,other:no${analytics ? ',answers:yes' : ''}; max-age=31536000; path=/; SameSite=Strict${SECURE}`;
+    document.cookie = `cookieyes-consent=consentid:${id},consent:${yes},action:yes,necessary:yes,functional:no,analytics:${yes},performance:no,advertisement:no,other:no,answers:${yes}; max-age=31536000; path=/; SameSite=Strict${SECURE}`;
     banner.remove();
     if (!analytics) clear();
     show();

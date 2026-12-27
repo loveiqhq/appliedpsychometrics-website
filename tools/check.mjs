@@ -20,8 +20,8 @@
 //    sets no advertising cookies; nothing loads after "Reject all", which removes what the tools left and
 //    keeps the Libido test's saved answers; the settings change either answer, a withdrawal ends the tools
 //    and what they stored; another open tab follows; every answer is recorded once, as given, a team
-//    check's never, nor one the browser didn't keep; a no to CookieYes, the banner before ours, still counts,
-//    a yes doesn't; a yes on a copy of the site starts nothing
+//    check's never, nor one the browser didn't keep; an answer to CookieYes, the banner before ours, is asked
+//    for once more; a yes on a copy of the site starts nothing
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -52,7 +52,7 @@ const check = (ok, msg) => {
 const APP = ['/libido-blueprint'];
 const PAGES = ['/', '/libido-test', '/libido-test/methodology', '/manifesto', '/imprint', '/privacy', '/cookie-settings', '/terms', '/terms-of-use', '/subscription-terms', '/disclaimer', ...SAMPLES];
 // A banner over the page would hide what sections 2-5 look at, so there the visitor has already said no.
-const noBanner = (target) => (target.context?.() ?? target).addCookies([{ name: 'cookieyes-consent', value: 'action:yes', url: base }]);
+const noBanner = (target) => (target.context?.() ?? target).addCookies([{ name: 'cookieyes-consent', value: 'action:yes,answers:no', url: base }]);
 const SITE = 'https://appliedpsychometrics.org';
 const TRACKERS = /googletagmanager\.com|google-analytics\.com|analytics\.google\.com|www\.google\.[a-z.]+\/g\/|posthog\.com|clarity\.ms|c\.bing\.com/;
 const SENDS = /\/g\/collect|posthog\.com\/(i\/v0\/e|e|batch|s)\//;
@@ -429,7 +429,7 @@ for (const name of browsers) {
       id ??= r?.consentId;
       const yes = analytics ? 'yes' : 'no';
       const right = r?.choice === choice && r.analytics === analytics && !r.functional && !r.advertisement && r.path === where && r.version.endsWith('.ap-site');
-      return right && !more.length && r.consentId === id && cookie === `consentid:${id},consent:${yes},action:yes,necessary:yes,functional:no,analytics:${yes},performance:no,advertisement:no,other:no${analytics ? ',answers:yes' : ''}` ? true : JSON.stringify([r, more.length, cookie]);
+      return right && !more.length && r.consentId === id && cookie === `consentid:${id},consent:${yes},action:yes,necessary:yes,functional:no,analytics:${yes},performance:no,advertisement:no,other:no,answers:${yes}` ? true : JSON.stringify([r, more.length, cookie]);
     };
     const settings = async (tab = page) => tab.locator('.choices').evaluate((el) => `${el.querySelector('[name="analytics"]').checked} "${el.querySelector('[role="status"]').textContent}"`);
 
@@ -443,7 +443,10 @@ for (const name of browsers) {
       check(!tracked.length && !(await loaded()).length && (await banner.count()) === 1, `${name} consent: a yes to CookieYes starts nothing, and the banner asks (${(await loaded()).join(', ') || 'no tool'})`);
       await give(EARLIER.replaceAll(':yes', ':no').replace('action:no', 'action:yes'), SITE);
       await page.reload({ waitUntil: 'load' });
-      check(!(await banner.count()), `${name} consent: after a no to CookieYes no page asks again`);
+      await banner.locator('[data-consent="reject_all"]').click({ timeout: 5000 }).catch(() => {});
+      const renewed = await recorded('reject_all', false, '/');
+      await page.reload({ waitUntil: 'load' });
+      check(renewed === true && !(await banner.count()), `${name} consent: a no to CookieYes is asked for once more, then no page asks again${renewed === true ? '' : ': ' + renewed}`);
       await give(OURS, COPY);
       await page.goto(COPY + '/', { waitUntil: 'load' });
       await page.waitForTimeout(3000);
