@@ -126,12 +126,10 @@ Each row with "Own page" becomes a challenge page, each term with a one-line def
 page. The run stops at an ID the sheet doesn't have. A term page shows more once the Glossary tab has
 these columns: Category, Sensitivity, Meaning, Examples, Myths, Realities, Related term IDs, Tags.
 
-**The pages aren't in the repo yet.** Their texts are drafts under review and this repo is public, so
-`.gitignore` leaves them out. Once they are approved:
+Mark approved their texts on 28 December 2026. They go live together with the Libido test:
 
-1. Take the three lines out of `.gitignore` and run the script with the approved sheet.
-2. Take out `noindex` as for the methodology page, whose head they share, and add them to `sitemap.xml`.
-3. Link the homepage's challenge cards to them, and the menu's Glossary to `/glossary`.
+1. Take out `noindex` as for the methodology page, whose head they share, and add them to `sitemap.xml`.
+2. Link the homepage's challenge cards to them, and the menu's Glossary to `/glossary`.
 
 The design is the Master File's challenge and glossary term boards, matched at their two sizes, 1280px
 and 390px. The differences:
