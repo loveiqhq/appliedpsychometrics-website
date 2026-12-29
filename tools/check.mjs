@@ -5,7 +5,8 @@
 //   node check.mjs https://appliedpsychometrics.org # against the live site
 //   node check.mjs --browsers=chromium              # one engine only
 //
-// 1. static: the CSP hash in vercel.json matches the inline script; every local link and asset exists
+// 1. static: the CSP hash in vercel.json matches the inline script; every local link and asset exists;
+//    every page is in the sitemap or `noindex`
 // 2. layout: no horizontal scroll, nothing escaping the viewport, no text overflowing its box and
 //    no overlapping text, at 20 widths from 320px to 2560px
 // 3. motion: one-shot animations wait until scrolled into view, reduced motion shows every final
@@ -80,9 +81,13 @@ const WIDTHS = [320, 360, 375, 390, 412, 430, 600, 768, 820, 834, 900, 1024, 110
     .headers.flatMap((r) => r.headers)
     .find((h) => h.key === 'Content-Security-Policy').value;
   check(csp.includes(`script-src ${hash}`), `CSP allows the inline script (${hash})`);
+  const sitemap = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
   for (const file of fs.readdirSync(path.join(ROOT, 'public'), { recursive: true }).filter((f) => f.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(ROOT, 'public', file), 'utf8');
     check(/src="\/consent\.js" defer>[\s\S]*src="\/analytics\.js" defer>/.test(html), `${file} loads the cookie banner, then analytics`);
+    const page = file === 'index.html' ? '/' : `/${file.replace(/\.html$/, '')}`;
+    const hidden = html.includes('content="noindex"') || page === '/cookie-settings';
+    check(sitemap.includes(`<loc>${SITE}${page}</loc>`) !== hidden, `${file} is in the sitemap or kept out of search, one of the two`);
     for (const [, ref] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
       if (APP.includes(ref)) continue;
       const target = path.join(ROOT, 'public', ref === '/' ? 'index.html' : path.extname(ref) ? ref : `${ref}.html`);
