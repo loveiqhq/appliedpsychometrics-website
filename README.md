@@ -85,8 +85,9 @@ follow LoveIQ's live version of the same design. Its buttons open the test itsel
 `noindex`, out of the sitemap and linked from nowhere. The board isn't copied to `design/`, because
 some of its claims don't hold for the test. The differences:
 
-- Those claims are reworded to what the test does: 74 to 80 questions, up to four reasons, no reason
-  named before the full report, what happens to the answers, "Partly" to "Is it anonymous?", seven
+- Those claims are reworded to what the test does: a few extra questions besides the 65 to 71 behind
+  the result (the test itself counts them all, 74 to 80), up to four reasons, no reason named before
+  the full report, what happens to the answers, "Partly" to "Is it anonymous?", seven
   days' pause. The live counter ("75 people are taking the test right now") is left out.
 - The film card shows its still without a play button until there is a film for this company.
 - The report preview is a picture of the test's own report for an example person. It scrolls by
