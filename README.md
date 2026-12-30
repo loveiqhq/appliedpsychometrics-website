@@ -106,6 +106,8 @@ sitemap like the landing page, which links to it from its questions. Its differe
 
 - Seven sentences are reworded where the board said more than a study or the test does, for example
   "34% of the sexually active women", which is what the cited paper counts.
+- The sentence on emails says that everyone who takes the test gets the ones about their report (Eman and
+  Mark, 30 December 2026). The board's "Marketing emails … stay off" no longer holds.
 - The header is the landing page's. The board's search field, Challenges, Assessments and Log in
   don't exist here, and the footer leaves out Science.
 - "At a glance" and "On this page" are in sentence case, and the smallest greys are dark enough to read.
