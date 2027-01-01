@@ -69,6 +69,7 @@ and run the check below.
 - The favicons and the social card (`og.jpg`) are new, made from the logo and the hero for this
   release: the canvas has neither.
 - Fonts are served from this domain instead of Google Fonts, so no visitor data goes to Google.
+- The homepage's footer links to novutalent.com, the company's recruitment agency (Eman, 1 Jan 2027).
 - Links to loveiq.org carry `utm_source=appliedpsychometrics.org` so LoveIQ's funnel counts
   these visitors as coming from here rather than as "Direct".
 
